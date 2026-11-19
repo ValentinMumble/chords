@@ -62,7 +62,7 @@ Built with Vite, React, and TypeScript.
 - Liquid Glass look in light and dark mode (follows the system): frosted cards over a sunset backdrop, a tab bar with a lens under the current tab; built for iPhone in portrait and landscape, with a home screen icon
 - Keyboard shortcuts: `←` / `→` to change chord (or jump bars while a song plays), `space` to play or pause, `s` to strum, `a` for an arpeggio
 - Choices are saved in the browser (chord, song, tempo, sound, folded cards, scale), so they survive a reload
-- Works offline once visited: the app and every guitar sound played once are kept by a service worker
+- Opens at once and works offline once visited: the app and every guitar sound played once are kept by a service worker (`sw/sw.js`); a new deploy installs in the background and the app reloads into it
 - Each tab has its own address (`/practice`, `/scales`, `/tuner`, `/gear`)
 
 ## Development
