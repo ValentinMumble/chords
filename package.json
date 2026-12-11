@@ -5,18 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5180 --strictPort",
-    "build": "tsc && vite build",
+    "build": "tsc && tsc -p tsconfig.server.json && vite build",
     "preview": "vite preview",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" sw/sw.js vite.config.ts index.html",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" sw/sw.js vite.config.ts index.html",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"api/**/*.ts\" sw/sw.js vite.config.ts index.html",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"api/**/*.ts\" sw/sw.js vite.config.ts index.html",
     "test": "vitest run"
   },
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "soundfont-player": "^0.12.0"
   },
   "devDependencies": {
+    "@types/node": "^25.9.13",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.0",

@@ -1,10 +1,24 @@
 import {useEffect, useState} from 'react';
 
-// Time spent playing each Practice card, kept on this device (localStorage):
-// seconds per day, by card id. Enough for today's time, the total and streaks.
+// Time spent playing each Practice card: seconds per day, by card id. Enough for
+// today's time, the total and streaks. Kept on this device (localStorage) and,
+// once the owner's key is set (/#owner=<key>), in Redis through /api/practice,
+// so every device adds to one log. New time waits in a queue until the server
+// takes it; the log shown is then the server's plus what is still queued.
 export type PracticeLog = Record<string, Record<string, number>>;
 
+export interface PracticeEntry {
+  id: string;
+  day: string;
+  seconds: number;
+}
+
 const STORAGE_KEY = 'practice:log';
+const PENDING_KEY = 'practice:pending';
+// Set once this device's earlier, local-only history was queued for the server.
+const UPLOADED_KEY = 'practice:uploaded';
+const OWNER_KEY = 'owner-key';
+const API = '/api/practice';
 const CHANGE_EVENT = 'practice-log-change';
 // Days kept per card; older ones are dropped so the log stays small.
 const KEEP_DAYS = 400;
@@ -17,27 +31,137 @@ export function dayKey(date: Date): string {
 }
 
 export function readLog(): PracticeLog {
+  return readJson<PracticeLog>(STORAGE_KEY, {});
+}
+
+function readJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as PracticeLog) : {};
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
-    return {};
+    return fallback;
   }
 }
 
-export function addPractice(id: string, seconds: number, date = new Date()): void {
-  const log = readLog();
-  const days = {...log[id]};
-  const day = dayKey(date);
-  days[day] = (days[day] ?? 0) + seconds;
-  const kept = Object.keys(days).sort().slice(-KEEP_DAYS);
-  log[id] = Object.fromEntries(kept.map(key => [key, days[key]]));
+function writeJson(key: string, value: unknown): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // storage unavailable (private mode, quota): the time just isn't kept
   }
+}
+
+// The log with the entries added, each card keeping its last KEEP_DAYS days.
+export function withEntries(log: PracticeLog, entries: PracticeEntry[]): PracticeLog {
+  const result: PracticeLog = {...log};
+  for (const {id, day, seconds} of entries) {
+    const days = {...result[id]};
+    days[day] = (days[day] ?? 0) + seconds;
+    const kept = Object.keys(days).sort().slice(-KEEP_DAYS);
+    result[id] = Object.fromEntries(kept.map(key => [key, days[key]]));
+  }
+  return result;
+}
+
+// Every day of the log as one entry each.
+export function entriesOf(log: PracticeLog): PracticeEntry[] {
+  return Object.entries(log).flatMap(([id, days]) =>
+    Object.entries(days).map(([day, seconds]) => ({id, day, seconds})),
+  );
+}
+
+function saveLog(log: PracticeLog): void {
+  writeJson(STORAGE_KEY, log);
   window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+export function addPractice(id: string, seconds: number, date = new Date()): void {
+  const entry = {id, day: dayKey(date), seconds};
+  saveLog(withEntries(readLog(), [entry]));
+  writeJson(PENDING_KEY, [...readJson<PracticeEntry[]>(PENDING_KEY, []), entry]);
+  void syncPractice();
+}
+
+// Keeps the owner's key from a /#owner=<key> address and takes it out of the
+// address bar. Called once, before the app reads the address.
+export function takeOwnerKey(): void {
+  const match = /^#owner=(.+)$/.exec(window.location.hash);
+  if (!match) return;
+  try {
+    localStorage.setItem(OWNER_KEY, decodeURIComponent(match[1]));
+  } catch {
+    // storage unavailable: the log stays on this device
+  }
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+// Takes the key from the address, syncs now, and again on coming back online or
+// to the front (another device may have added time meanwhile).
+export function startPracticeSync(): void {
+  takeOwnerKey();
+  void syncPractice();
+  window.addEventListener('online', () => void syncPractice());
+  document.addEventListener('visibilitychange', () => {
+    if ('visible' === document.visibilityState) void syncPractice();
+  });
+}
+
+let syncing: Promise<void> | null = null;
+let again = false;
+
+// Sends the queued time to the server, then shows the server's log plus
+// whatever is still queued. No key or no network: the queue waits for the next
+// try (after the next practice, on opening, on coming back online or to the
+// front). The send uses keepalive, so it finishes even if the page is closing.
+export function syncPractice(): Promise<void> {
+  if (syncing) {
+    again = true;
+    return syncing;
+  }
+  syncing = (async () => {
+    try {
+      do {
+        again = false;
+        await syncOnce();
+      } while (again);
+    } finally {
+      syncing = null;
+    }
+  })();
+  return syncing;
+}
+
+async function syncOnce(): Promise<void> {
+  try {
+    const key = localStorage.getItem(OWNER_KEY);
+    if (!key) return;
+    const headers = {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'};
+    if (!localStorage.getItem(UPLOADED_KEY)) {
+      // First sync on this device: its local-only history goes up once. The
+      // local log already holds the queued time, so it replaces the queue.
+      writeJson(PENDING_KEY, entriesOf(readLog()));
+      localStorage.setItem(UPLOADED_KEY, new Date().toISOString());
+    }
+    const sent = readJson<PracticeEntry[]>(PENDING_KEY, []);
+    if (0 < sent.length) {
+      const response = await fetch(API, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({entries: sent}),
+        keepalive: true,
+      });
+      if (!response.ok) return;
+      // Entries queued while this one was on its way stay queued.
+      writeJson(PENDING_KEY, readJson<PracticeEntry[]>(PENDING_KEY, []).slice(sent.length));
+    }
+    if ('hidden' === document.visibilityState) return;
+    const response = await fetch(API, {headers, cache: 'no-store'});
+    if (!response.ok) return;
+    const {log} = (await response.json()) as {log: PracticeLog};
+    saveLog(withEntries(log, readJson<PracticeEntry[]>(PENDING_KEY, [])));
+  } catch {
+    // offline: the queue waits
+  }
 }
 
 // Days played in a row, ending today, or yesterday so a streak isn't lost

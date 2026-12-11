@@ -39,7 +39,7 @@ Built with Vite, React, and TypeScript.
 - Tabs for riffs and exercises: She's Lost Control, Someday, Polly, Miss You, Dust in the Wind, Stairway to Heaven, A Forest, Peter Gunn, plus hammer-on and pull-off routines and chromatic, staircase, dexterity and spider drills
 - Finger colours on every note, slurs for hammer-ons and pull-offs, a rhythm lane with beamed note values, and play/stop with an adjustable tempo per tab
 - Practice tools on every tab: a count-in, a loop over chosen bars, and a speed trainer (+5 bpm each loop)
-- A practice log on the device: time today, total and streak per card and overall
+- A practice log: time today, total and streak per card and overall, saved even if the app is closed mid-play; kept on the device and, once opened with `/#owner=<key>`, in Redis (`api/practice.ts`) so every device adds to one log
 - Cards fold away and remember it; an index on the side (desktop and phone landscape) follows the card being read and jumps straight to one; `/practice#<card>` links to a single card
 
 **Scales**
@@ -77,3 +77,5 @@ npm test        # vitest (pure logic: chord names, note math, tab helpers, pract
 ## Deployment
 
 Deployed on Vercel (framework preset: Vite). Pushes to `main` auto-deploy via the Vercel git integration.
+
+The practice log route needs `KV_REST_API_URL`, `KV_REST_API_TOKEN` (the shared Upstash Redis, key `chords:practice`) and `OWNER_KEY` in the Vercel project, kept in `~/dev/papyrus/chords/.env.local`. `npm run dev` has no `/api`: the log stays on the device there.

@@ -1,5 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import App from './App';
+import {startPracticeSync} from './practiceLog';
 import './theme.css';
 import './style.css';
 
@@ -13,6 +14,9 @@ function markNotchSide(): void {
 markNotchSide();
 window.addEventListener('orientationchange', markNotchSide);
 window.addEventListener('resize', markNotchSide);
+
+// Before the app reads the address: a /#owner=<key> link is not a card link.
+startPracticeSync();
 
 createRoot(document.getElementById('root')!).render(<App />);
 

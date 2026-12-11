@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {dayKey, formatDuration, mergeDays, stats, streak} from './practiceLog';
+import {dayKey, entriesOf, formatDuration, mergeDays, stats, streak, withEntries} from './practiceLog';
 
 const NOV_4 = new Date(2026, 10, 4, 21, 30);
 
@@ -50,5 +50,24 @@ describe('formatDuration', () => {
     [3900, '1 h 05'],
   ])('%i s → %s', (seconds, expected) => {
     expect(formatDuration(seconds)).toBe(expected);
+  });
+});
+
+describe('withEntries and entriesOf', () => {
+  it('adds entries to their card and day', () => {
+    const log = {scales: {'2026-12-10': 60}};
+    const result = withEntries(log, [
+      {id: 'scales', day: '2026-12-10', seconds: 30},
+      {id: 'scales', day: '2026-12-11', seconds: 20},
+      {id: 'legato', day: '2026-12-11', seconds: 5},
+    ]);
+    expect(result).toEqual({scales: {'2026-12-10': 90, '2026-12-11': 20}, legato: {'2026-12-11': 5}});
+    expect(log).toEqual({scales: {'2026-12-10': 60}});
+  });
+
+  it('turns a log into entries and back', () => {
+    const log = {scales: {'2026-12-10': 60, '2026-12-11': 20}, legato: {'2026-12-11': 5}};
+    expect(entriesOf(log)).toHaveLength(3);
+    expect(withEntries({}, entriesOf(log))).toEqual(log);
   });
 });

@@ -85,7 +85,8 @@ self.addEventListener('fetch', event => {
     event.respondWith(keptFirst(SAMPLES, request));
     return;
   }
-  if (url.origin !== self.location.origin) return;
+  // The practice log (/api/practice) is always the server's own answer.
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   if ('navigate' === request.mode && !/\.\w+$/.test(url.pathname)) event.respondWith(openPage(request));
   else if (url.pathname.startsWith('/assets/')) event.respondWith(keptFirst(CACHE, request, url.pathname));
   else event.respondWith(keptAndRefreshed(event, request));

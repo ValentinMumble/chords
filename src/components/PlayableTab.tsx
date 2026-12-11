@@ -79,13 +79,27 @@ export function PlayableTab({
     if (playing && activeTab !== storageKey) stop();
   }, [activeTab, playing, storageKey, stop]);
 
-  // Log the time from Play to Stop (or to leaving the page).
+  // Log the time from Play to Stop. The time so far is also saved when the page
+  // is hidden or closed, so a reload or a closed app doesn't lose it.
   useEffect(() => {
     if (!playing || !logId) return;
     const startedAt = performance.now();
-    return () => {
+    let saved = 0;
+    const save = () => {
       const seconds = Math.round((performance.now() - startedAt) / 1000);
-      if (seconds >= MIN_LOGGED_SECONDS) addPractice(logId, seconds);
+      if (seconds < MIN_LOGGED_SECONDS || seconds === saved) return;
+      addPractice(logId, seconds - saved);
+      saved = seconds;
+    };
+    const saveWhenHidden = () => {
+      if ('hidden' === document.visibilityState) save();
+    };
+    document.addEventListener('visibilitychange', saveWhenHidden);
+    window.addEventListener('pagehide', save);
+    return () => {
+      document.removeEventListener('visibilitychange', saveWhenHidden);
+      window.removeEventListener('pagehide', save);
+      save();
     };
   }, [playing, logId]);
 
