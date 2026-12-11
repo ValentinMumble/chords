@@ -87,12 +87,28 @@ export function addPractice(id: string, seconds: number, date = new Date()): voi
 export function takeOwnerKey(): void {
   const match = /^#owner=(.+)$/.exec(window.location.hash);
   if (!match) return;
+  setOwnerKey(decodeURIComponent(match[1]));
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+export function hasOwnerKey(): boolean {
   try {
-    localStorage.setItem(OWNER_KEY, decodeURIComponent(match[1]));
+    return !!localStorage.getItem(OWNER_KEY);
+  } catch {
+    return false;
+  }
+}
+
+// Keeps the owner's key on this device (null forgets it) and syncs with it.
+export function setOwnerKey(key: string | null): void {
+  try {
+    if (key) localStorage.setItem(OWNER_KEY, key.trim());
+    else localStorage.removeItem(OWNER_KEY);
   } catch {
     // storage unavailable: the log stays on this device
   }
-  history.replaceState(null, '', window.location.pathname + window.location.search);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  if (key) void syncPractice();
 }
 
 // Takes the key from the address, syncs now, and again on coming back online or
@@ -150,12 +166,15 @@ async function syncOnce(): Promise<void> {
         body: JSON.stringify({entries: sent}),
         keepalive: true,
       });
+      // A wrong key is forgotten, so the Sync button shows again.
+      if (401 === response.status) return setOwnerKey(null);
       if (!response.ok) return;
       // Entries queued while this one was on its way stay queued.
       writeJson(PENDING_KEY, readJson<PracticeEntry[]>(PENDING_KEY, []).slice(sent.length));
     }
     if ('hidden' === document.visibilityState) return;
     const response = await fetch(API, {headers, cache: 'no-store'});
+    if (401 === response.status) return setOwnerKey(null);
     if (!response.ok) return;
     const {log} = (await response.json()) as {log: PracticeLog};
     saveLog(withEntries(log, readJson<PracticeEntry[]>(PENDING_KEY, [])));

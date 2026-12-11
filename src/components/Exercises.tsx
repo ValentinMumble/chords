@@ -2,7 +2,15 @@ import {Fragment, useEffect, useRef, useState, type ReactNode} from 'react';
 import {PlayableTab} from './PlayableTab';
 import {usePersistedState} from '../hooks/usePersistedState';
 import {PRACTICE} from '../data/practice';
-import {formatDuration, mergeDays, stats, usePracticeLog, type PracticeStats} from '../practiceLog';
+import {
+  formatDuration,
+  hasOwnerKey,
+  mergeDays,
+  setOwnerKey,
+  stats,
+  usePracticeLog,
+  type PracticeStats,
+} from '../practiceLog';
 
 // "Today 12 min · 3-day streak · 2 h 05 in all", leaving out what's empty.
 function describe({today, total, streak}: PracticeStats): string {
@@ -178,7 +186,22 @@ export function Exercises({
         </button>
       </nav>
       <div className="exercises">
-        {overall && <p className="practice-summary">{overall}</p>}
+        {(overall || !hasOwnerKey()) && (
+          <p className="practice-summary">
+            {overall}
+            {!hasOwnerKey() && (
+              <button
+                className="practice-sync"
+                onClick={() => {
+                  const key = window.prompt('Paste the owner key to share this log with your other devices');
+                  if (key?.trim()) setOwnerKey(key);
+                }}
+              >
+                Sync with your other devices
+              </button>
+            )}
+          </p>
+        )}
         {PRACTICE.map(card => (
           <CollapsibleExercise
             key={card.id}
