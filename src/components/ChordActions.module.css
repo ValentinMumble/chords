@@ -1,17 +1,19 @@
+/* Two amber words; the arpeggio's progress fills in under its word. */
 .actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  margin-left: -10px;
 }
 .actions button {
   position: relative;
   overflow: hidden;
-  background: var(--fill);
+  background: none;
   border: none;
   color: var(--accent);
   font-size: 15px;
-  font-weight: 600;
-  padding: 9px 18px;
-  border-radius: 999px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 .actions button:active {

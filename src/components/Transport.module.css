@@ -1,31 +1,21 @@
 .transport {
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: var(--glass-shadow);
-  padding: 1.25rem 1.5rem;
-}
-.row {
   display: flex;
   align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
+  gap: 14px;
 }
+/* The one amber light: a square play button. */
 .playBtn {
   flex-shrink: 0;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border-radius: 50%;
-  font-size: 19px;
-  line-height: 1;
+  border: none;
+  border-radius: var(--radius);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  border: none;
+  background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
   cursor: pointer;
   transition: scale 0.15s ease;
 }
@@ -35,33 +25,34 @@
 .tempo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--muted);
+  gap: 8px;
 }
-.tempoText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.tempo output {
-  min-width: 58px;
+.bpm {
+  min-width: 64px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+}
+.bpm span {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
 }
 .resetTempo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 6px;
-  background: var(--fill);
-  border: none;
-  border-radius: 999px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   color: var(--accent);
   cursor: pointer;
 }
 .resetTempo:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
 }
 .tuningHint {
@@ -72,23 +63,5 @@
 @keyframes tuning-pulse {
   50% {
     opacity: 0.4;
-  }
-}
-@media (max-width: 560px) {
-  .transport {
-    padding: 1.25rem;
-  }
-  .row {
-    gap: 16px;
-  }
-}
-/* Phone landscape: the transport sits in a narrow left column next to the chord
-   stage, so trim its padding and gaps. */
-@media (max-height: 500px) {
-  .transport {
-    padding: 0.9rem 1rem;
-  }
-  .row {
-    gap: 14px;
   }
 }

@@ -1,8 +1,14 @@
 .sound {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--muted);
   margin-left: auto;
+}
+.sound select {
+  font-size: 13px;
+  padding: 6px 28px 6px 10px;
+}
+/* Phones: the strip shares one row with play and tempo. */
+@media (max-width: 600px) {
+  .sound select {
+    max-width: 38vw;
+    text-overflow: ellipsis;
+  }
 }

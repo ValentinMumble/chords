@@ -1,6 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import App from './App';
 import {startPracticeSync} from './practiceLog';
+import '@fontsource-variable/inter-tight';
 import './theme.css';
 import './style.css';
 

@@ -1,41 +1,46 @@
-/* Design tokens + base resets: Liquid Glass. Frosted, translucent cards over a
-   blurred desert-sunset backdrop (body::before), white text, a warm amber tint.
-   One look in light and dark mode. Imported before style.css so the variables
-   reach every rule. */
+/* Design tokens + base resets: Stage. A black page, white type in Inter Tight,
+   big bold numbers, square corners, thin rules between things and a 3px white
+   rule under each heading; amber is the one light on stage (play, the current
+   bar, the active choice). Always dark. Liquid glass is kept only for the phone
+   dock (App.module.css). Imported before style.css so the variables reach every
+   rule. */
 :root {
   color-scheme: dark;
-  --bg: #141a2b; /* deep dusk, under the sunset glow */
-  --surface: rgba(255, 255, 255, 0.12); /* glass cards */
-  --panel: #1c2336; /* opaque inset panels (tab staff, scale board), so SVG masks hide lines */
-  --fill: rgba(255, 255, 255, 0.14); /* buttons, chips, menus */
-  --bar: rgba(20, 26, 43, 0.5); /* frosted bars */
+  --font: 'Inter Tight Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --bg: #0b0b0b;
+  --panel: #161616; /* opaque inset panels (tab staff, scale board), so SVG masks hide lines */
+  --fill: rgba(255, 255, 255, 0.08); /* buttons, chips, menus */
   --ink: #ffffff;
-  --muted: rgba(255, 255, 255, 0.72);
-  --faint: rgba(255, 255, 255, 0.45);
-  --line: rgba(255, 255, 255, 0.22);
-  --accent: #ffb340; /* sunset amber tint */
-  --accent-soft: #3d3221; /* opaque, so SVG masks behind digits still hide lines */
-  --on-accent: #1a1f2e; /* text on the tint */
-  --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 30px rgba(0, 0, 0, 0.22);
-  --radius: 22px;
+  --muted: rgba(255, 255, 255, 0.6);
+  --faint: rgba(255, 255, 255, 0.4);
+  --line: rgba(255, 255, 255, 0.18);
+  --rule: 3px solid var(--ink); /* under the title bar and each heading */
+  --accent: #ffb340;
+  --accent-soft: #3a2c14; /* opaque, so SVG masks behind digits still hide lines */
+  --on-accent: #111111; /* text on the accent */
+  --radius: 6px;
   /* Status colours (iOS system green / orange / red, dark-mode shades). */
   --good: #30d158;
   --close: #ff9f0a;
   --off: #ff453a;
-  /* One colour per fretting finger (1 index … 4 pinky), on diagrams and tabs. */
-  --finger-1: #d85a30;
-  --finger-2: #ba7517;
-  --finger-3: #0f6e56;
-  --finger-4: #534ab7;
+  /* One colour per fretting finger (1 index … 4 pinky), on diagrams and tabs:
+     bright enough to read as coloured digits on black, with dark digits on the
+     dots (--on-finger). */
+  --finger-1: #ff6b3d;
+  --finger-2: #f2c230;
+  --finger-3: #2fd39a;
+  --finger-4: #9b8cff;
+  --on-finger: #0b0b0b;
   /* Side safe areas. In landscape only the island side keeps its inset (main.tsx
      sets data-notch), so the other side doesn't waste ~50px. */
   --safe-left: env(safe-area-inset-left);
   --safe-right: env(safe-area-inset-right);
-  /* main's side padding, shared with the frosted top bar so it can reach the
-     screen edges exactly (see App.module.css .topbar::before). */
+  /* main's side padding, shared with the top bar so it can reach the screen
+     edges exactly (see App.module.css .topbar::before). */
   --main-pad-left: max(1.25rem, var(--safe-left));
   --main-pad-right: max(1.25rem, var(--safe-right));
+  /* The phone dock's height above the home indicator, for what pins above it. */
+  --dock-space: calc(76px + env(safe-area-inset-bottom));
 }
 :root[data-notch='left'] {
   --safe-right: 0px;
@@ -47,30 +52,17 @@
   box-sizing: border-box;
 }
 html {
-  /* The frosted top bar bleeds to the window edges; clip (not hidden) so sticky
+  /* The top bar bleeds to the window edges; clip (not hidden) so sticky
      positioning keeps working. */
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
-}
-/* The backdrop: soft glows of sunset orange, sand and dusk blue, fixed behind
-   everything (a pseudo-element, since iOS ignores background-attachment). */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(rgba(8, 10, 20, 0.3), rgba(8, 10, 20, 0.3)),
-    radial-gradient(60% 45% at 92% 0%, rgba(224, 115, 58, 0.95), transparent 70%),
-    radial-gradient(55% 40% at 0% 45%, rgba(217, 164, 91, 0.7), transparent 70%),
-    radial-gradient(70% 50% at 95% 100%, rgba(47, 93, 154, 0.9), transparent 70%), var(--bg);
+  background: var(--bg);
 }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -90,8 +82,8 @@ main {
 }
 h1 {
   font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   margin: 0;
 }
 /* Short viewport (phone landscape): smaller title. */
@@ -100,10 +92,10 @@ h1 {
     font-size: 22px;
   }
 }
-/* Portrait phone: leave room for the floating tab bar. */
+/* Portrait phone: leave room for the floating dock. */
 @media (max-width: 600px) {
   main {
-    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--dock-space) + 1.5rem);
   }
 }
 /* Landscape phone: small margins; only the Dynamic Island side keeps its inset. */

@@ -1,13 +1,12 @@
+/* The label sits above the slots, like the Bars label beside it. */
 .strum {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  margin-top: 1rem;
+  flex-direction: column;
+  gap: 6px;
 }
 .label {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
-  padding-top: 4px;
 }
 .grid {
   position: relative;
@@ -84,11 +83,6 @@
    the width, so even a two-bar (16-slot) pattern fits instead of widening the
    page (which on phones makes pinned bars drift). */
 @media (max-width: 600px), (max-height: 500px) {
-  .strum {
-    flex-direction: column;
-    gap: 2px;
-    margin-top: 0.75rem;
-  }
   /* Slots share the column width, so any pattern length fits. */
   .grid {
     width: 100%;

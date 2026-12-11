@@ -5,16 +5,17 @@
   flex-wrap: wrap;
 }
 .filters button {
-  background: var(--fill);
-  border: none;
+  background: none;
+  border: 1px solid var(--line);
   color: var(--ink);
   font-size: 14px;
-  font-weight: 500;
-  padding: 6px 14px;
-  border-radius: 999px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 .filters button.active {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }

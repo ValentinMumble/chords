@@ -1,19 +1,39 @@
 .songBar {
+  position: relative;
+  min-width: 0;
+}
+.meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.capo {
+  color: var(--accent);
+  font-weight: 600;
+}
+.title {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
-.songBar select {
-  background-color: var(--surface);
+.title svg {
+  flex-shrink: 0;
+  color: var(--muted);
 }
-.songSelect {
-  flex: 1;
-  min-width: 240px;
+/* The real menu, invisible, over the whole title line. */
+.select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
-@media (max-height: 500px) {
-  .songBar {
-    margin-bottom: 0.75rem;
-  }
+.songBar:has(.select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }

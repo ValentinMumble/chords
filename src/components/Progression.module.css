@@ -6,14 +6,12 @@
 .bars {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 6px;
   user-select: none;
 }
 .loopBar {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 12px;
   min-height: 22px;
   font-size: 12px;
@@ -25,14 +23,14 @@
   color: var(--accent);
 }
 .loopClear {
-  border: none;
-  background: var(--fill);
+  border: 1px solid var(--line);
+  background: none;
   color: var(--accent);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 .barChip {
@@ -41,16 +39,16 @@
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  border: 1.5px solid transparent;
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   min-width: 54px;
   padding: 6px 0;
   text-align: center;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   font-family: inherit;
   color: var(--ink);
-  background: var(--fill);
+  background: none;
   cursor: pointer;
   touch-action: none;
   transition: background 0.15s;
@@ -60,9 +58,9 @@
   color: var(--accent);
 }
 .barChip.current {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
 }
 .barChip.next {
   border-style: dashed;
@@ -73,9 +71,9 @@
   position: absolute;
   top: -3px;
   bottom: -3px;
-  width: 7px;
-  background: var(--accent);
-  border-radius: 999px;
+  width: 6px;
+  background: var(--ink);
+  border-radius: 0;
   cursor: ew-resize;
   touch-action: none;
 }

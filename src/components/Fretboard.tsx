@@ -245,7 +245,7 @@ export function Fretboard({chord, variant = 'full'}: {chord: Chord; variant?: Va
                 textAnchor="middle"
                 fontSize={geo.dotFontSize}
                 fontWeight={600}
-                fill="#fff"
+                fill="var(--on-finger)"
               >
                 {dot.finger}
               </text>
@@ -262,7 +262,7 @@ export function Fretboard({chord, variant = 'full'}: {chord: Chord; variant?: Va
                   textAnchor="middle"
                   fontSize={geo.dotFontSize}
                   fontWeight={600}
-                  fill="#fff"
+                  fill="var(--on-finger)"
                 >
                   {dot.finger}
                 </text>

@@ -1,50 +1,53 @@
-/* Fixed footprint so the diagram doesn't jump when play/stop shows or hides it. */
+/* The coming chord, in a thin box: its name big, then its diagram small. */
 .nextBox {
-  box-sizing: border-box;
-  width: 198px;
-  min-height: 270px;
-  background: var(--panel);
-  border: 1.5px dashed var(--accent);
-  border-radius: var(--radius);
-  padding: 16px 22px 12px;
-  text-align: center;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.text {
+  min-width: 64px;
 }
 .nextBox svg {
-  width: 152px;
+  width: 110px;
   height: auto;
 }
 .label {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
   margin: 0;
 }
 .name {
-  font-size: 30px;
-  font-weight: 600;
-  margin: 3px 0 0;
-  min-height: 38px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 2px 0 0;
 }
 .fr {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
-  margin: 0 0 6px;
+  margin: 4px 0 0;
 }
-/* Short viewport (phone landscape): shrink so it doesn't force a tall diagram row. */
-@media (max-height: 500px) {
+/* Phones: the name only, beside the current chord. */
+@media (max-width: 600px) {
   .nextBox {
-    width: 130px;
-    min-height: 0;
-    padding: 8px 10px;
+    padding: 0;
+    border: none;
+    text-align: right;
   }
   .nextBox svg {
-    width: 96px;
+    display: none;
   }
   .name {
-    font-size: 24px;
-    min-height: 30px;
+    font-size: 28px;
+  }
+}
+/* Phone landscape: a smaller diagram. */
+@media (max-height: 500px) {
+  .nextBox svg {
+    width: 80px;
   }
 }

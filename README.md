@@ -28,7 +28,7 @@ Built with Vite, React, and TypeScript.
 
 **Songs**
 
-- 11 songs grouped by difficulty, each with its own tempo, strum pattern (including two-bar patterns) or fingerpicking, 6/8 where needed, and a capo badge
+- 11 songs grouped by difficulty, each with its own tempo, strum pattern (including two-bar patterns) or fingerpicking, 6/8 where needed, and the capo shown with the song
 - Looping play-along: the chord diagram follows the current bar, a next-up card shows the coming chord, and a sweeping marker follows the strum pattern
 - Drag across the bar chips to loop a section; drag the metronome to change tempo
 - Chord library of 32 chords (open majors and minors, barre shapes, 7ths, sus and add chords) with filters, finger-coloured diagrams, open/muted string markers and barre indicators
@@ -59,7 +59,7 @@ Built with Vite, React, and TypeScript.
 **Everywhere**
 
 - Real guitar sound via [soundfont-player](https://github.com/danigb/soundfont-player) with 8 sounds (steel and nylon acoustic, clean, jazz, muted, overdriven and distorted electric, harmonics) and a Web Audio fallback while samples load
-- Liquid Glass look in light and dark mode (follows the system): frosted cards over a sunset backdrop, a tab bar with a lens under the current tab; built for iPhone in portrait and landscape, with a home screen icon
+- Stage look: a black page, white type in Inter Tight (shipped with the app), big bold chord names, square corners and amber as the one accent; wide screens show the sections as bold words in the top bar, phones a liquid glass dock (the only glass left); built for iPhone in portrait and landscape, with a home screen icon
 - Keyboard shortcuts: `←` / `→` to change chord (or jump bars while a song plays), `space` to play or pause, `s` to strum, `a` for an arpeggio
 - Choices are saved in the browser (chord, song, tempo, sound, folded cards, scale), so they survive a reload
 - Opens at once and works offline once visited: the app and every guitar sound played once are kept by a service worker (`sw/sw.js`); a new deploy installs in the background and the app reloads into it

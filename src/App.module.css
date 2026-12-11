@@ -1,33 +1,32 @@
+/* The page frame: the top bar (wide screens) and the dock (phones). The Songs
+   layout has its own styles (SongsView.module.css). */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 10;
   isolation: isolate;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 28px;
+  gap: 12px 28px;
   flex-wrap: wrap;
-  padding: calc(0.6rem + env(safe-area-inset-top)) 0 0.6rem;
+  padding: calc(0.7rem + env(safe-area-inset-top)) 0 0.55rem;
   margin-bottom: 1.25rem;
+  border-bottom: var(--rule);
 }
-/* The frosted navigation bar: translucent, blurred, edge to edge, with a
-   hairline separator — content scrolls underneath it, like iOS. */
+/* The bar's black, edge to edge, so content scrolls under it unseen. Reaches
+   exactly the screen edges: the gap beside the centred 1100px column plus main's
+   side padding. Never further: on phones any overflow widens the layout
+   viewport, and pinned elements then drift with the page. */
 .topbar::before {
   content: '';
   position: absolute;
   z-index: -1;
   top: 0;
-  bottom: 0;
-  /* Reach exactly the screen edges: the gap beside the centred 1100px column
-     plus main's side padding. Never further: on phones any overflow widens the
-     layout viewport, and pinned elements then drift with the page. */
+  bottom: -3px;
   left: calc(-1 * (max(0px, (100vw - 1100px) / 2) + var(--main-pad-left)));
   right: calc(-1 * (max(0px, (100vw - 1100px) / 2) + var(--main-pad-right)));
-  background: var(--bar);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 0.5px solid var(--line);
+  background: var(--bg);
 }
 /* The title is a plain-looking button that scrolls back to the top. */
 .logo {
@@ -39,210 +38,61 @@
   letter-spacing: inherit;
   cursor: pointer;
 }
-.legends {
+/* The sections as flat bold words; the current one black on white. */
+.sections {
   display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
+  gap: 2px;
 }
-.fingerLegend {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.legendLabel {
-  font-size: 13px;
-  color: var(--muted);
-  margin-right: 2px;
-}
-.legendDot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-}
-.stringLegend {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.stringItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.1;
-}
-.stringEn {
-  font-size: 15px;
-  font-weight: 600;
+.sections button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 0;
+  background: none;
   color: var(--ink);
-}
-.stringFr {
-  font-size: 12px;
-  color: var(--faint);
-}
-.stage {
-  margin-top: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: var(--glass-shadow);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-.chordHeader {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 3rem;
-  flex-wrap: wrap;
-}
-.chordDiagrams {
-  display: flex;
-  gap: 3rem;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.diagramWrap {
-  display: inline-block;
-}
-.diagramWrap svg {
-  width: 330px;
-  height: auto;
-  max-width: 100%;
-}
-.chordTitle {
-  font-size: 38px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  margin: 0 0 2px;
+  cursor: pointer;
 }
-.chordSub {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0;
+.sections button.sectionActive {
+  background: var(--ink);
+  color: var(--bg);
 }
-.emptyGrid {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 0 0 2.5rem;
-}
-/* Groups the transport and the chord stage. Transparent to layout by default;
-   phone landscape turns it into a two-column grid (see below). */
-.player {
-  display: contents;
-}
-/* Passed to the SegmentedToggle so the mode switch stays flush right even when
-   the topbar wraps it onto its own line. */
-.modeToggle {
-  margin: 0 0 0 auto;
-}
-@media (max-width: 560px) {
-  .stage {
-    padding: 1.25rem;
-    gap: 1.5rem;
+@media (hover: hover) {
+  .sections button:not(.sectionActive):hover {
+    color: var(--accent);
   }
 }
-/* Short viewport (phone landscape): compact the sticky header and cap the chord
-   diagram height so it fits without dominating the screen. */
-@media (max-height: 500px) {
-  /* Not sticky here: on a ~370px-tall screen a pinned header eats too much.
-     (relative, not static, so the frosted ::before still anchors to it.) */
-  .topbar {
-    position: relative;
-    gap: 12px;
-    padding: 0.4rem 0;
-    margin-bottom: 0.5rem;
-  }
-  .legends {
-    gap: 14px;
-  }
-  .stage {
-    margin-top: 0.75rem;
-    padding: 1rem 1.25rem;
-    gap: 1rem;
-  }
-  .chordHeader {
-    gap: 1.25rem;
-  }
-  .chordDiagrams {
-    gap: 1.5rem;
-  }
-  .diagramWrap svg {
-    width: auto;
-    height: 200px;
-  }
-  .chordTitle {
-    font-size: 28px;
-  }
-}
-/* Phone landscape with room for two columns (e.g. iPhone 16 Pro, 874x402):
-   transport on the left, chord stage on the right, so the diagram you play from
-   is on screen without scrolling. */
-@media (max-height: 500px) and (min-width: 640px) {
-  .player {
-    display: grid;
-    grid-template-columns: 230px minmax(0, 1fr);
-    gap: 0.75rem;
-    align-items: start;
-  }
-  /* Inside the stage: chord name + Strum/Arpeggio as a narrow column beside the
-     diagrams, with the progression strip running full width underneath. */
-  .player .stage {
-    margin-top: 0;
-    padding: 1rem;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 1rem;
-    row-gap: 0.75rem;
-  }
-  .player .stage > :last-child {
-    grid-column: 1 / -1;
-  }
-  .chordHeader {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-  }
-  .chordHeader > :last-child {
-    flex-direction: column;
-  }
-  .chordHeader > :last-child button {
-    padding: 8px 14px;
-  }
-  .chordDiagrams {
-    flex-wrap: nowrap;
-    gap: 1rem;
-  }
-  .diagramWrap svg {
-    height: 150px;
-  }
+/* A section's name as a big title: phones only (wide screens show it in the
+   top bar). */
+.pageTitle {
+  display: none;
 }
 
 /* Phone tab bar: hidden by default. On portrait phones it replaces the top
-   switcher as a floating Liquid Glass capsule above the home indicator.
-   Landscape keeps the desktop switcher in the top bar. */
+   bar's sections as a floating liquid glass dock above the home indicator. */
 .tabBar {
   display: none;
 }
 @media (max-width: 600px) {
-  .topbar .modeToggle {
+  /* The title bar's job moves to the dock. */
+  .topbar {
     display: none;
   }
-  /* Liquid Glass, the same recipe as the docks of Statva, Tillroll and hk (their dark values): a see-through capsule
+  .pageTitle {
+    display: block;
+    padding: calc(1rem + env(safe-area-inset-top)) 0 0.25rem;
+    font-size: 34px;
+    line-height: 1.1;
+  }
+  /* Liquid glass, the same recipe as the docks of Statva, Tillroll and hk (their dark values): a see-through capsule
      with a sheen across the top, a bright rim above and below, a hairline and a soft shadow, over a light blur, and a
      lens that slides under the current tab. */
   .tabBar {
     position: fixed;
     z-index: 20;
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(8px + env(safe-area-inset-bottom));
     display: flex;
     gap: 2px;
     padding: 5px;
@@ -272,6 +122,7 @@
   .tab {
     position: relative;
     z-index: 1;
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -304,45 +155,20 @@
 /* Asked for less transparency: a solid bar. */
 @media (max-width: 600px) and (prefers-reduced-transparency: reduce) {
   .tabBar {
-    background: var(--bg);
+    background: #1c1c20;
   }
 }
-/* Portrait: a horizontal capsule along the bottom. Navigation lives there, so
-   the title bar scrolls away like an iOS large title, legends on one row. */
-@media (max-width: 600px) {
+/* Short viewport (phone landscape): not sticky, since on a ~370px-tall screen a
+   pinned bar eats too much; smaller words. (relative, not static, so the black
+   ::before still anchors to it.) */
+@media (max-height: 500px) {
   .topbar {
     position: relative;
-    gap: 8px;
+    padding: calc(0.4rem + env(safe-area-inset-top)) 0 0.35rem;
+    margin-bottom: 0.75rem;
   }
-  .legends {
-    flex-wrap: nowrap;
-    gap: 14px;
-  }
-  .fingerLegend,
-  .stringLegend {
-    gap: 6px;
-  }
-  .tabBar {
-    left: max(14px, env(safe-area-inset-left));
-    right: max(14px, env(safe-area-inset-right));
-    bottom: calc(8px + env(safe-area-inset-bottom));
-  }
-  .tab {
-    flex: 1;
-  }
-}
-/* Desktop and phone landscape: title, legends and the section switcher on one
-   row (like an iOS navigation bar), with tighter gaps so it fits ~800px. */
-@media (min-width: 601px) {
-  .topbar {
-    gap: 10px 18px;
-  }
-  .legends {
-    flex-wrap: nowrap;
-    gap: 16px;
-  }
-  .fingerLegend,
-  .stringLegend {
-    gap: 6px;
+  .sections button {
+    font-size: 13px;
+    padding: 3px 8px;
   }
 }

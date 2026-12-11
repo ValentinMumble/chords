@@ -84,8 +84,8 @@ export function Metronome({playing, beatSeconds, bpm, min, max, step, onBpmChang
       ref={svgRef}
       className={isDragging ? `${styles.metronome} ${styles.dragging}` : styles.metronome}
       viewBox="0 0 40 56"
-      width="62"
-      height="86"
+      width="32"
+      height="45"
       role="slider"
       tabIndex={0}
       aria-label="Tempo"
