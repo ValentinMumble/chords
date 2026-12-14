@@ -1,11 +1,11 @@
-import {FLEET, type GuitarType} from '../data/fleet';
+import {FLEET, isStrung, type GuitarType, type StrungType} from '../data/fleet';
 import {GuitarArt} from './GuitarArt';
 import styles from './Fleet.module.css';
 
 // Rough string-life windows in days, per instrument type. Acoustic strings dull
 // fastest (oxidation), bass strings can last the longest. Used to nudge a
 // restring, not a hard rule.
-const RESTRING_LIFE: Record<Exclude<GuitarType, 'amp'>, {fresh: number; aging: number}> = {
+const RESTRING_LIFE: Record<StrungType, {fresh: number; aging: number}> = {
   acoustic: {fresh: 60, aging: 120},
   electric: {fresh: 90, aging: 180},
   bass: {fresh: 240, aging: 480},
@@ -33,7 +33,7 @@ function humanSpan(fromISO: string, toISO: string): string {
 }
 
 function restringStatus(type: GuitarType, days: number): {level: string; label: string} {
-  const life = RESTRING_LIFE[type as Exclude<GuitarType, 'amp'>] ?? RESTRING_LIFE.electric;
+  const life = isStrung(type) ? RESTRING_LIFE[type] : RESTRING_LIFE.electric;
   if (days <= life.fresh) return {level: 'fresh', label: 'Fresh strings'};
   if (days <= life.aging) return {level: 'aging', label: 'Getting worn'};
   return {level: 'overdue', label: 'Time to restring'};
@@ -74,7 +74,7 @@ function StringLog({
 
 export function Fleet() {
   const total = FLEET.reduce((sum, item) => sum + item.price, 0);
-  const instrumentCount = FLEET.filter(item => item.type !== 'amp').length;
+  const instrumentCount = FLEET.filter(item => isStrung(item.type)).length;
   return (
     <div className={styles.fleet}>
       <div className={styles.summary}>
@@ -114,10 +114,10 @@ export function Fleet() {
             </div>
             <div className={styles.spec}>
               <dt>Paid</dt>
-              <dd>€{instrument.price}</dd>
+              <dd>€{instrument.price.toLocaleString('en-US')}</dd>
             </div>
           </dl>
-          {instrument.type !== 'amp' && (
+          {isStrung(instrument.type) && (
             <StringLog type={instrument.type} date={instrument.restrung} previousFitted={instrument.previousFitted} />
           )}
         </section>

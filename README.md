@@ -54,7 +54,7 @@ Built with Vite, React, and TypeScript.
 
 **Gear**
 
-- Your guitars and amp with specs, prices, and how old the strings are
+- Your guitars, amp, speaker and CD player with specs, prices, and how old the strings are
 
 **Everywhere**
 

@@ -1,4 +1,11 @@
-export type GuitarType = 'acoustic' | 'electric' | 'bass' | 'amp';
+export type GuitarType = 'acoustic' | 'electric' | 'bass' | 'amp' | 'speaker' | 'cd';
+
+// Gear with strings to change; the rest (amp, speaker, CD player) is not counted as an instrument.
+export type StrungType = Exclude<GuitarType, 'amp' | 'speaker' | 'cd'>;
+
+export function isStrung(type: GuitarType): type is StrungType {
+  return type === 'acoustic' || type === 'electric' || type === 'bass';
+}
 
 export interface Instrument {
   name: string;
@@ -132,6 +139,46 @@ export const FLEET: Instrument[] = [
       {label: 'Bluetooth', value: 'Audio streaming + app control'},
       {label: 'Tuner', value: 'Built-in'},
       {label: 'Runs on', value: 'Built-in rechargeable battery (USB-charged, ~10 h)'},
+    ],
+  },
+  {
+    name: 'Teenage Engineering OB-4',
+    kind: 'Portable speaker',
+    type: 'speaker',
+    color: '#2a2a2a',
+    image: '/gear/ob4.png',
+    price: 332.19,
+    bought: '14 Dec 2026',
+    blurb:
+      'A portable stereo speaker with a carry handle, Bluetooth, FM radio and a tape loop that can rewind ' +
+      'whatever is playing. Bought second-hand on Leboncoin.',
+    specs: [
+      {label: 'Finish', value: 'Black'},
+      {label: 'Drivers', value: '2 × 4" bass, 2 × 1" tweeters'},
+      {label: 'Power', value: '38 W'},
+      {label: 'Sources', value: 'Bluetooth, FM radio, line in'},
+      {label: 'Extras', value: 'Tape loop rewind, ambient radio'},
+      {label: 'Runs on', value: 'Built-in rechargeable battery'},
+    ],
+  },
+  {
+    name: 'Teenage Engineering EP/BC-1',
+    kind: 'CD player',
+    type: 'cd',
+    color: '#c9ccce',
+    image: '/gear/epbc1.png',
+    price: 203,
+    bought: '13 Dec 2026',
+    blurb:
+      'A slim top-loading CD player with the disc spinning in the open, varispeed and beat sync for ' +
+      'the EP grooveboxes, and CD ripping to a USB stick. The first of the Broadcast series.',
+    specs: [
+      {label: 'Playback', value: 'Varispeed 50 to 150 %, cue markers'},
+      {label: 'Sync', value: 'Beat detection, sync out to TE gear'},
+      {label: 'Outputs', value: 'Bluetooth Auracast, USB-C audio (16-bit / 44.1 kHz)'},
+      {label: 'Ripping', value: 'CD to WAV on a USB stick'},
+      {label: 'Size', value: '240 × 176 × 16 mm'},
+      {label: 'Runs on', value: 'Built-in battery (~6 h)'},
     ],
   },
 ];
