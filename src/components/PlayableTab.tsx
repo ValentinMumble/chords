@@ -131,7 +131,9 @@ export function PlayableTab({
             value={tempo}
             onChange={event => setTempo(Number(event.target.value))}
           />
-          <span className={styles.tempoValue}>{tempo} bpm</span>
+          <output className={styles.tempoValue}>
+            {tempo} <span>bpm</span>
+          </output>
         </label>
       </div>
       <div className={styles.options}>

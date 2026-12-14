@@ -20,10 +20,6 @@ Built with Vite, React, and TypeScript.
 | :-----------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------: |
 | <img src="docs/screenshots/scales-phone.png" alt="Scales tab on a phone" width="300"> | <img src="docs/screenshots/tuner-phone.png" alt="Tuner tab on a phone, showing an A string 24 cents flat" width="300"> |
 
-**Landscape on a phone:** the Practice index on the left jumps straight to a card.
-
-![Practice tab in phone landscape with the jump index](docs/screenshots/practice-landscape.png)
-
 ## Features
 
 **Songs**
@@ -40,7 +36,7 @@ Built with Vite, React, and TypeScript.
 - Finger colours on every note, slurs for hammer-ons and pull-offs, a rhythm lane with beamed note values, and play/stop with an adjustable tempo per tab
 - Practice tools on every tab: a count-in, a loop over chosen bars, and a speed trainer (+5 bpm each loop)
 - A practice log: time today, total and streak per card and overall, saved even if the app is closed mid-play; kept on the device and, once the owner key is set (Practice's "Sync with your other devices" or `/#owner=<key>`), in Redis (`api/practice.ts`) so every device adds to one log
-- Cards fold away and remember it; an index on the side (desktop and phone landscape) follows the card being read and jumps straight to one; `/practice#<card>` links to a single card
+- Cards fold away and remember it; a row of chips pinned above them follows the card being read and jumps straight to one; `/practice#<card>` links to a single card
 
 **Scales**
 

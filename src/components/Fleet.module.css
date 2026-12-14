@@ -1,39 +1,33 @@
 .fleet {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2.5rem;
 }
+/* Two big numbers side by side, no boxes. */
 .summary {
   display: flex;
-  gap: 12px;
+  gap: 2.5rem;
 }
 .stat {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: var(--glass-shadow);
-  padding: 1rem 1.25rem;
 }
 .statValue {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 .statLabel {
   font-size: 13px;
   color: var(--muted);
 }
+/* Each piece of gear under a 3px white rule, no box. */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: var(--glass-shadow);
-  padding: 1.25rem 1.5rem;
+  border-top: var(--rule);
+  padding-top: 1rem;
 }
 .head {
   display: flex;
@@ -43,12 +37,14 @@
 }
 .head h2 {
   margin: 0;
-  font-size: 19px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 .photo {
-  width: 66px;
-  height: 108px;
+  width: 84px;
+  height: 120px;
   flex-shrink: 0;
   object-fit: contain;
 }
@@ -59,12 +55,9 @@
   align-items: flex-start;
 }
 .kind {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--accent);
-  background: var(--accent-soft);
-  padding: 3px 10px;
-  border-radius: 999px;
 }
 .blurb {
   margin: 0 0 1.25rem;
@@ -83,7 +76,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-top: 0.5px solid var(--line);
+  border-top: 1px solid var(--line);
   font-size: 14px;
 }
 .spec dt {
@@ -98,7 +91,7 @@
 .strings {
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 0.5px solid var(--line);
+  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -117,8 +110,8 @@
 .badge {
   font-size: 12px;
   font-weight: 500;
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 3px 8px;
+  border-radius: var(--radius);
   border: 1px solid transparent;
 }
 /* The theme status colours, with a faint wash of the same colour behind. */

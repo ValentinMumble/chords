@@ -1,25 +1,37 @@
 .playable + .playable {
-  margin-top: 1.25rem;
+  margin-top: 1.75rem;
 }
+/* Play, then the speed: a slider across the row and the bpm in big type. */
 .controls {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .tempo {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
+  min-width: 0;
 }
 .tempo input[type='range'] {
-  width: 130px;
-  accent-color: var(--accent);
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  max-width: 280px;
 }
 .tempoValue {
-  font-size: 13px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tempoValue span {
+  font-size: 12px;
+  font-weight: 400;
   color: var(--muted);
-  min-width: 56px;
 }
 /* Practice tools under the transport: toggles and the bars to loop. */
 .options {
@@ -27,23 +39,24 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   font-size: 13px;
   color: var(--muted);
 }
 .chip {
-  padding: 5px 12px;
-  border: none;
-  border-radius: 999px;
-  background: var(--fill);
-  color: var(--muted);
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 .chip[aria-pressed='true'] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .loop {
   display: inline-flex;

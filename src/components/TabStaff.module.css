@@ -17,7 +17,7 @@
 .row {
   overflow-x: auto;
   background: var(--panel);
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 10px 14px;
 }
 /* Phone landscape: cap each staff so two rows always fit the screen height

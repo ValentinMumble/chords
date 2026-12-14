@@ -21,36 +21,39 @@
 }
 .rootBtn {
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   padding: 6px 0;
   min-width: 34px;
-  border: none;
-  border-radius: 8px;
-  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
   color: var(--ink);
 }
 .rootBtn.active {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
 }
 .select {
   font-size: 15px;
 }
 .title {
   margin: 0 0 10px;
-  font-size: 17px;
-  font-weight: 500;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 .french {
-  color: var(--faint);
+  color: var(--muted);
   font-weight: 400;
 }
 .board {
   overflow-x: auto;
   background: var(--panel);
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 10px 14px;
 }
 .board svg {
@@ -77,10 +80,10 @@
 .shift {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  border: none;
-  background: var(--fill);
-  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
   font-size: 14px;
   cursor: pointer;
 }
@@ -101,6 +104,9 @@
 /* Phone landscape (~370px tall): drop the field labels, put the title and the
    position nav on one row, and cap the board so the whole box fits. */
 @media (max-height: 500px) {
+  .title {
+    font-size: 20px;
+  }
   .controls {
     gap: 12px;
     margin-bottom: 0.75rem;

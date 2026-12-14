@@ -40,11 +40,13 @@ function CollapsibleExercise({
   children: ReactNode;
 }) {
   const [open, setOpen] = usePersistedState(`exercise:${id}:open`, true);
+  // "Someday — The Strokes": the song in bold, the artist after it in grey.
+  const [song, artist] = title.split(' — ');
   useEffect(() => {
     if (linked) setOpen(true);
   }, [linked, setOpen]);
   return (
-    <section className="exercise" id={`exercise-${id}`}>
+    <section className={`exercise${open ? '' : ' collapsed'}`} id={`exercise-${id}`}>
       <button
         className={`exercise-toggle${open ? '' : ' collapsed'}`}
         onClick={() => setOpen(value => !value)}
@@ -53,7 +55,10 @@ function CollapsibleExercise({
         <span className="exercise-caret" aria-hidden="true">
           {open ? '▾' : '▸'}
         </span>
-        <h2>{title}</h2>
+        <h2>
+          {song}
+          {artist && <span className="exercise-artist"> {artist}</span>}
+        </h2>
         {practice && <span className="exercise-log">{practice}</span>}
       </button>
       {open && children}
@@ -61,7 +66,7 @@ function CollapsibleExercise({
   );
 }
 
-// The side index, in card order: each card's id and short name.
+// The chips above the cards, in card order: each card's id and short name.
 const INDEX = PRACTICE.map(({id, label}) => ({id, label}));
 
 // Jump straight to a card, like the iOS A–Z index. Off-screen cards are not
@@ -156,35 +161,21 @@ export function Exercises({
     return () => cancelAnimationFrame(frame);
   }, [linked]);
 
+  // Keep the lit chip in view as the page scrolls past the cards.
+  const chipRow = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = chipRow.current;
+    const chip = row?.querySelector<HTMLElement>(`[data-id="${highlighted}"]`);
+    if (!row || !chip) return;
+    const left = chip.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + chip.offsetWidth > row.scrollLeft + row.clientWidth)
+      row.scrollTo({left: left - 16, behavior: 'smooth'});
+  }, [highlighted]);
+
   const log = usePracticeLog();
   const overall = describe(stats(mergeDays(log)));
   return (
     <div className="practice">
-      {/* Phone landscape only (CSS): a pinned index to jump straight to a card. */}
-      <nav className="practice-index" aria-label="Jump to exercise">
-        {INDEX.map(({id, label}) => (
-          <button
-            key={id}
-            aria-current={highlighted === id ? 'true' : undefined}
-            onClick={() => {
-              setJumpedTo({id, at: performance.now()});
-              setCardHash(id);
-              jumpTo(id);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-        <button
-          className="practice-index-top"
-          onClick={() => {
-            setCardHash(null);
-            window.scrollTo(0, 0);
-          }}
-        >
-          ↑ Top
-        </button>
-      </nav>
       <div className="exercises">
         {(overall || !hasOwnerKey()) && (
           <p className="practice-summary">
@@ -202,6 +193,24 @@ export function Exercises({
             )}
           </p>
         )}
+        {/* One chip per card, pinned while scrolling: tap to jump there; the card
+            being read is lit. */}
+        <nav className="practice-chips" aria-label="Jump to exercise" ref={chipRow}>
+          {INDEX.map(({id, label}) => (
+            <button
+              key={id}
+              data-id={id}
+              aria-current={highlighted === id ? 'true' : undefined}
+              onClick={() => {
+                setJumpedTo({id, at: performance.now()});
+                setCardHash(id);
+                jumpTo(id);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
         {PRACTICE.map(card => (
           <CollapsibleExercise
             key={card.id}

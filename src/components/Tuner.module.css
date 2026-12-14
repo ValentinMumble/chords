@@ -1,11 +1,9 @@
+/* No box: a 3px white rule on top, like every section. */
 .card {
   max-width: 640px;
   margin: 0 auto;
-  background: var(--surface);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: var(--glass-shadow);
-  padding: 1.5rem;
+  border-top: var(--rule);
+  padding: 1.25rem 0 0;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -23,10 +21,10 @@
   flex-direction: column;
 }
 .letter {
-  font-size: 64px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: 96px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
   transition: color 0.2s ease;
 }
 .noteSub {
@@ -38,8 +36,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .hz {
@@ -52,7 +51,7 @@
 .meter {
   position: relative;
   height: 64px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--panel);
   overflow: hidden;
 }
@@ -81,7 +80,7 @@
   top: 8px;
   bottom: 8px;
   width: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   transform: translateX(-50%);
   transition:
     left 0.12s linear,
@@ -100,8 +99,8 @@
   margin: 0;
   min-height: 1.5em;
   text-align: center;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 800;
 }
 
 /* Colour by how close the string is (theme status colours). */
@@ -141,9 +140,9 @@
   flex-direction: column;
   align-items: center;
   padding: 8px 0;
-  border: 1.5px solid transparent;
-  border-radius: 12px;
-  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
   color: var(--ink);
   cursor: pointer;
   transition: scale 0.15s ease;
@@ -155,12 +154,13 @@
   border-color: var(--accent);
 }
 .string.locked {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
 .stringEn {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 800;
   line-height: 1.2;
 }
 .stringFr {
@@ -181,15 +181,13 @@
 /* Mic level: shows the tuner is hearing you even before a note is clear. */
 .level {
   width: 72px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--fill);
+  height: 4px;
+  background: var(--line);
   overflow: hidden;
 }
 .levelFill {
   display: block;
   height: 100%;
-  border-radius: 3px;
   background: var(--good);
   transition: width 0.08s linear;
 }
@@ -197,11 +195,11 @@
 /* Phone landscape (~370px tall): tighter so the whole tuner fits on screen. */
 @media (max-height: 500px) {
   .card {
-    padding: 0.9rem 1.1rem;
+    padding: 0.75rem 0 0;
     gap: 0.6rem;
   }
   .letter {
-    font-size: 44px;
+    font-size: 52px;
   }
   .noteSub {
     margin-top: 2px;
