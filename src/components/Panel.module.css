@@ -1,0 +1,16 @@
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 20px;
+}
+.knobs {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+.under {
+  font-size: 12px;
+  line-height: 20px;
+}

@@ -33,7 +33,8 @@ export function ChordGrid({chords, selected, onSelect}: ChordGridProps) {
             {section.items.map(chord => (
               <button
                 key={chord.name}
-                className={chord.name === selected ? styles.active : undefined}
+                className="key key-dark led as-written"
+                aria-pressed={chord.name === selected}
                 onClick={() => onSelect(chord.name)}
               >
                 <span>{chord.name}</span>

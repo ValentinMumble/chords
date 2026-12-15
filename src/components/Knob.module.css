@@ -1,0 +1,83 @@
+/* A cap standing in a round dish, as the EP/BC-1's varispeed and level. The light
+   stays at the top left whatever way it points: only the pointer turns. */
+.knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.label {
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dial {
+  position: relative;
+  flex-shrink: 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+.dial.turning {
+  cursor: grabbing;
+}
+/* The marks printed on the case around the dish. */
+.mark {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: 4px;
+  background: var(--muted);
+  transform: rotate(var(--turn));
+  transform-origin: 50% 33px;
+}
+.mark.home {
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 5px;
+  background: var(--orange);
+}
+.dish {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--dish-dark), var(--dish-light));
+  box-shadow:
+    inset 1px 2px 3px rgba(0, 0, 0, 0.35),
+    0 1px 0 var(--shine);
+}
+.cap {
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--cap-hi), var(--cap));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.3),
+    5px 8px 8px rgba(0, 0, 0, 0.45);
+}
+.dark {
+  --cap: #3d3d3e;
+  --cap-hi: #68686a;
+  --pointer: #ffffff;
+}
+.light {
+  --cap: #bdbab8;
+  --cap-hi: #f0eeec;
+  --pointer: #111212;
+}
+.pointer {
+  position: absolute;
+  top: 18px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--pointer);
+  transform: rotate(var(--turn));
+  transform-origin: 50% 15px;
+}

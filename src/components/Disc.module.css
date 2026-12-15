@@ -1,0 +1,56 @@
+.disc {
+  position: relative;
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #2a5596, #16305f);
+  box-shadow:
+    0 0 0 1.5px rgba(225, 230, 235, 0.55),
+    0 0 0 2.5px rgba(0, 0, 0, 0.35),
+    5px 9px 14px rgba(0, 0, 0, 0.4);
+}
+/* The light caught on it, and one printed line, so the turning shows. */
+.gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)) 50% 10px / 26px 1.5px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)) 50% 14px / 34px 1.5px no-repeat,
+    conic-gradient(
+      transparent 0 30deg,
+      rgba(255, 255, 255, 0.16) 52deg,
+      transparent 74deg 210deg,
+      rgba(255, 255, 255, 0.12) 232deg,
+      transparent 254deg
+    );
+}
+.hub {
+  position: absolute;
+  inset: 30px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #77787a 0 2px, transparent 2.5px), radial-gradient(circle, #2e2e30 0 6px, #121213 6.5px);
+  box-shadow: 0 0 0 1.5px rgba(225, 230, 235, 0.45);
+}
+.spinning .gloss {
+  animation: disc-spin 2.4s linear infinite;
+}
+@keyframes disc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Phone landscape: smaller, with the rest of its row. */
+@media (max-height: 500px) {
+  .disc {
+    margin: -14px;
+    scale: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinning .gloss {
+    animation: none;
+  }
+}

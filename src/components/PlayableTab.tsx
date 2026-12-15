@@ -4,6 +4,9 @@ import {usePersistedState} from '../hooks/usePersistedState';
 import {useTabPlayback} from '../hooks/useTabPlayback';
 import {addPractice} from '../practiceLog';
 import type {Col} from '../tab';
+import {Knob} from './Knob';
+import {padded, Readout} from './Readout';
+import {Switch} from './Switch';
 import {TabBlock} from './TabStaff';
 import styles from './PlayableTab.module.css';
 
@@ -15,7 +18,7 @@ const COUNT_IN_BEATS = 4;
 // Shorter runs (a tap to hear a phrase) don't count as practice.
 const MIN_LOGGED_SECONDS = 3;
 
-// A tab with transport: play/stop, a speed slider, and practice tools: a count-
+// A tab with transport: play/stop, a tempo knob, and practice tools: a count-
 // in, a loop over chosen bars and a speed trainer. Columns play at the given
 // subdivision and loop; the playhead (from useTabPlayback) is fed back into the
 // staves as a highlighted column. Only one PlayableTab sounds at a time —
@@ -115,34 +118,32 @@ export function PlayableTab({
     <div className={styles.playable}>
       <div className={styles.controls}>
         <button
-          className={`tab-play${playing ? ' playing' : ''}`}
+          className={`key key-blue led tab-play${playing ? ' is-on' : ''}`}
           onClick={handleToggle}
           aria-label={playing ? 'Stop' : 'Play'}
         >
           <span aria-hidden="true">{playing ? '◼' : '▶'}</span>
           {countBeat ? `${countBeat}…` : playing ? 'Stop' : 'Play'}
         </button>
-        <label className={styles.tempo}>
-          <input
-            type="range"
-            min={minTempo}
-            max={MAX_TEMPO}
-            step={TEMPO_STEP}
-            value={tempo}
-            onChange={event => setTempo(Number(event.target.value))}
-          />
-          <output className={styles.tempoValue}>
-            {tempo} <span>bpm</span>
-          </output>
-        </label>
+        <Readout items={[{label: 'Tempo', text: padded(tempo), name: `${tempo} bpm`}]} />
+        <Knob
+          label=""
+          value={tempo}
+          min={minTempo}
+          max={MAX_TEMPO}
+          step={TEMPO_STEP}
+          home={defaultTempo}
+          valueText={`${tempo} bpm`}
+          onChange={setTempo}
+        />
       </div>
       <div className={styles.options}>
-        <button className={styles.chip} aria-pressed={countIn} onClick={() => setCountIn(value => !value)}>
-          Count-in
-        </button>
-        <button className={styles.chip} aria-pressed={speedTrainer} onClick={() => setSpeedTrainer(value => !value)}>
-          +{TEMPO_STEP} bpm each loop
-        </button>
+        <Switch label="Count-in" on={countIn} onToggle={() => setCountIn(value => !value)} />
+        <Switch
+          label={`+${TEMPO_STEP} bpm each loop`}
+          on={speedTrainer}
+          onToggle={() => setSpeedTrainer(value => !value)}
+        />
         {bars.length > 1 && (
           <span className={styles.loop}>
             Bars

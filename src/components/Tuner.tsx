@@ -3,6 +3,7 @@ import {currentTime, pluckMidi} from '../audio';
 import {usePitchDetector} from '../hooks/usePitchDetector';
 import {centsBetween, midiToHz, nearestString, noteName} from '../pitch';
 import {TUNING} from '../tuning';
+import {padded, Readout} from './Readout';
 import styles from './Tuner.module.css';
 
 // Within this many cents a string counts as in tune.
@@ -15,6 +16,9 @@ const LEVEL_FLOOR_DB = -60;
 const LEVEL_TOP_DB = -10;
 // Below this the mic hears next to nothing.
 const QUIET_DB = -50;
+
+// Cents on three digits: 12 is 012, 12 too low is -12.
+const signed = (cents: number) => (cents < 0 ? `-${padded(Math.min(99, -cents), 2)}` : padded(Math.min(999, cents)));
 
 // A guitar tuner: listens to the mic, picks the nearest open string (or the one
 // you locked by tapping it), and shows how many cents sharp or flat you are.
@@ -49,57 +53,61 @@ export function Tuner() {
 
   return (
     <section className={styles.card}>
-      <div className={styles.reading}>
-        <div className={styles.note}>
-          <span className={`${styles.letter} ${styles[tone]}`}>{target !== null ? TUNING[target].en : '–'}</span>
-          <span className={styles.noteSub}>
-            {target !== null ? `${TUNING[target].fr} · ${STRING_ORDINALS[target]} string` : 'Standard tuning'}
-            {locked !== null && ' · locked'}
-          </span>
+      <div className={`screen ${styles.display}`}>
+        <div className={styles.reading}>
+          <div className={`as-written ${styles.note}`}>
+            <span className={`${styles.letter} ${styles[tone]}`}>{target !== null ? TUNING[target].en : '–'}</span>
+            <span className={styles.noteSub}>
+              {target !== null ? `${TUNING[target].fr} · ${STRING_ORDINALS[target]} string` : 'Standard tuning'}
+              {locked !== null && ' · locked'}
+            </span>
+          </div>
+          <div className={styles.heard}>
+            {frequency !== null ? <span className="as-written">{noteName(frequency)}</span> : null}
+            <Readout
+              items={[
+                {label: 'Cents', text: cents === null ? '---' : signed(cents)},
+                {
+                  label: 'Hertz',
+                  text: frequency === null ? '----' : padded(Math.round(frequency * 10), 4).replace(/(.)$/, '.$1'),
+                },
+              ]}
+            />
+          </div>
         </div>
-        <div className={styles.heard}>
-          {frequency !== null ? (
-            <>
-              <span>{noteName(frequency)}</span>
-              <span className={styles.hz}>{frequency.toFixed(1)} Hz</span>
-            </>
-          ) : (
-            <span className={styles.hz}>— Hz</span>
-          )}
+
+        <div
+          className={styles.meter}
+          role="meter"
+          aria-label="Cents off the target note"
+          aria-valuemin={-RANGE}
+          aria-valuemax={RANGE}
+          aria-valuenow={cents === null ? 0 : Math.round(cents)}
+        >
+          <div className={styles.zone} />
+          {[-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map(mark => (
+            <span
+              key={mark}
+              className={`${styles.tick}${mark % 50 === 0 ? ` ${styles.major}` : ''}`}
+              style={{left: `${mark + 50}%`}}
+            />
+          ))}
+          <div className={`${styles.needle} ${styles[tone]}`} style={{left: `${needle + 50}%`}} />
         </div>
-      </div>
+        <div className={styles.scaleLabels}>
+          <span>♭ −50</span>
+          <span>0</span>
+          <span>+50 ♯</span>
+        </div>
 
-      <div
-        className={styles.meter}
-        role="meter"
-        aria-label="Cents off the target note"
-        aria-valuemin={-RANGE}
-        aria-valuemax={RANGE}
-        aria-valuenow={cents === null ? 0 : Math.round(cents)}
-      >
-        <div className={styles.zone} />
-        {[-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map(mark => (
-          <span
-            key={mark}
-            className={`${styles.tick}${mark % 50 === 0 ? ` ${styles.major}` : ''}`}
-            style={{left: `${mark + 50}%`}}
-          />
-        ))}
-        <div className={`${styles.needle} ${styles[tone]}`} style={{left: `${needle + 50}%`}} />
+        <p className={`${styles.status} ${styles[tone]}`}>{status}</p>
       </div>
-      <div className={styles.scaleLabels}>
-        <span>♭ −50</span>
-        <span>0</span>
-        <span>+50 ♯</span>
-      </div>
-
-      <p className={`${styles.status} ${styles[tone]}`}>{status}</p>
 
       <div className={styles.strings} role="group" aria-label="Strings: tap to lock and hear the reference note">
         {TUNING.map((string, index) => (
           <button
             key={index}
-            className={`${styles.string}${locked === index ? ` ${styles.locked}` : target === index ? ` ${styles.current}` : ''}`}
+            className={`key led as-written ${styles.string}${locked !== index && target === index ? ` ${styles.current}` : ''}`}
             onClick={() => chooseString(index)}
             aria-pressed={locked === index}
           >
@@ -112,7 +120,7 @@ export function Tuner() {
       <div className={styles.controls}>
         {state === 'listening' ? (
           <>
-            <button className="tab-play playing" onClick={stop}>
+            <button className="key key-blue led tab-play is-on" onClick={stop}>
               <span aria-hidden="true">◼</span>
               Stop
             </button>
@@ -126,9 +134,8 @@ export function Tuner() {
             </span>
           </>
         ) : (
-          <button className="tab-play" onClick={() => void start()}>
-            <span aria-hidden="true">●</span>
-            Start tuning
+          <button className="key key-blue led tab-play" onClick={() => void start()}>
+            Start
           </button>
         )}
         <span className={styles.hint}>

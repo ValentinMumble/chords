@@ -106,9 +106,10 @@ export function Progression({bars, meter, playback, onBarSelect}: ProgressionPro
           const isNext = playing && index === nextBarIndex && nextBarIndex !== barIndex;
           const inLoop = loop !== null && index >= loop.start && index <= loop.end;
           const chipClass = [
+            'key led as-written',
             styles.barChip,
             inLoop && styles.inLoop,
-            isCurrent && styles.current,
+            isCurrent && 'is-on',
             isNext && styles.next,
           ]
             .filter(Boolean)
@@ -153,15 +154,18 @@ export function Progression({bars, meter, playback, onBarSelect}: ProgressionPro
         {loop ? (
           <>
             <span className={styles.loopInfo}>
-              Looping {bars[loop.start].name}
-              {loop.end !== loop.start ? ` → ${bars[loop.end].name}` : ''}
+              Looping{' '}
+              <span className="as-written">
+                {bars[loop.start].name}
+                {loop.end !== loop.start ? ` → ${bars[loop.end].name}` : ''}
+              </span>
             </span>
-            <button type="button" className={styles.loopClear} onClick={clearLoop}>
+            <button type="button" className="link-button" onClick={clearLoop}>
               Clear loop
             </button>
           </>
         ) : (
-          <span className={styles.loopHint}>Drag across chords to set a practice loop</span>
+          <span>Drag across chords to set a practice loop</span>
         )}
       </div>
     </div>

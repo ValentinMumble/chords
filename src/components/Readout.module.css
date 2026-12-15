@@ -1,0 +1,42 @@
+.readout {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.labels {
+  display: flex;
+  gap: 5px;
+}
+/* As wide as its digits, which set the window's width. */
+.labels span {
+  flex-basis: 0;
+  min-width: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.window {
+  display: flex;
+  gap: 5px;
+  padding: 6px 5px;
+  background: #0a0606;
+  box-shadow:
+    inset 0 2px 4px #000000,
+    0 1px 0 var(--shine);
+}
+.digits {
+  display: block;
+  height: 22px;
+  width: auto;
+}
+.lit {
+  fill: #ff2217;
+  filter: drop-shadow(0 0 1.2px rgba(255, 34, 23, 0.75));
+}
+.unlit {
+  fill: rgba(255, 34, 23, 0.1);
+}

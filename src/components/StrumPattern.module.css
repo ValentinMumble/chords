@@ -2,66 +2,67 @@
 .strum {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .label {
   font-size: 12px;
-  color: var(--muted);
 }
+/* One step per slot: a black window with a red light in it, its count printed under. */
 .grid {
   position: relative;
   display: flex;
   gap: 4px;
 }
 .slot {
-  width: 26px;
+  width: 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
 }
-.arrow {
-  font-size: 17px;
-  line-height: 1;
-  min-height: 19px;
-  color: var(--ink);
-}
+.arrow,
 .pluckDot {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 19px;
+  width: 100%;
+  height: 32px;
+  background: #0a0606;
+  box-shadow:
+    inset 0 2px 4px #000000,
+    0 1px 0 var(--shine);
+  font-size: 17px;
+  line-height: 1;
+  color: #ff2f22;
 }
 .pluckDot span {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ink);
+  background: #c4271c;
 }
 .slot.accent .pluckDot span {
-  background: var(--accent);
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
+  background: #ff2f22;
 }
 .slot.up .arrow {
-  color: var(--muted);
+  color: #c4271c;
 }
 .slot.accent .arrow {
-  color: var(--accent);
-  font-weight: 500;
+  text-shadow: 0 0 6px #ff2f22;
 }
 .beat {
-  font-size: 11px;
-  color: var(--faint);
+  font-size: 12px;
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
 }
 .playhead {
   position: absolute;
   top: -3px;
-  bottom: 15px;
+  bottom: 16px;
   width: 2px;
-  border-radius: 1px;
-  background: var(--accent);
+  background: var(--orange);
   animation-name: strum-sweep;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -79,11 +80,10 @@
     display: none;
   }
 }
-/* Phones (portrait and landscape): label above a tighter grid whose slots share
-   the width, so even a two-bar (16-slot) pattern fits instead of widening the
-   page (which on phones makes pinned bars drift). */
+/* Phones (portrait and landscape): the slots share the width, so even a two-bar
+   (16-slot) pattern fits instead of widening the page (which on phones makes
+   pinned bars drift). */
 @media (max-width: 600px), (max-height: 500px) {
-  /* Slots share the column width, so any pattern length fits. */
   .grid {
     width: 100%;
     gap: 2px;

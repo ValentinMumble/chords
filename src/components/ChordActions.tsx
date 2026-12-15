@@ -17,8 +17,10 @@ export function ChordActions({chord}: {chord: Chord}) {
 
   return (
     <div className={styles.actions}>
-      <button onClick={() => strum(chord)}>&#9654;&#xFE0E; Strum</button>
-      <button onClick={playArpeggio}>
+      <button className="key" onClick={() => strum(chord)}>
+        Strum
+      </button>
+      <button className="key" onClick={playArpeggio}>
         {arpActive && (
           <span
             key={arpKey}
@@ -27,7 +29,7 @@ export function ChordActions({chord}: {chord: Chord}) {
             onAnimationEnd={() => setArpActive(false)}
           />
         )}
-        <span className={styles.label}>&#9836;&#xFE0E; Arpeggio</span>
+        Arpeggio
       </button>
     </div>
   );

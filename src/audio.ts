@@ -21,6 +21,9 @@ export type GuitarSoundId = (typeof GUITAR_SOUNDS)[number]['id'];
 
 let ctx: AudioContext | null = null;
 let busInput: GainNode | null = null;
+let master: GainNode | null = null;
+let meters: AnalyserNode[] = [];
+let outputLevel = 1;
 let currentSound: GuitarSoundId = GUITAR_SOUNDS[0].id;
 const players = new Map<GuitarSoundId, Player>();
 const loadingSounds = new Set<GuitarSoundId>();
@@ -60,13 +63,41 @@ export function ensureAudio(): AudioContext {
     wet.gain.value = 0.22;
     const reverb = ctx.createConvolver();
     reverb.buffer = roomImpulse(ctx);
-    busInput.connect(dry).connect(ctx.destination);
-    busInput.connect(reverb).connect(wet).connect(ctx.destination);
+    // Both go through the level knob, and past the two sides of the level meter.
+    master = ctx.createGain();
+    master.gain.value = outputLevel;
+    busInput.connect(dry).connect(master);
+    busInput.connect(reverb).connect(wet).connect(master);
+    master.connect(ctx.destination);
+    const sides = ctx.createChannelSplitter(2);
+    master.connect(sides);
+    meters = [0, 1].map(side => {
+      const meter = ctx!.createAnalyser();
+      meter.fftSize = 2048;
+      sides.connect(meter, side);
+      return meter;
+    });
   }
   // Resume whenever it isn't running: iOS leaves a home-screen app's audio
   // "interrupted" (not just "suspended") after it was backgrounded or locked.
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
   return ctx;
+}
+
+// The level knob, from 0 to 100 (as loud as the app can go). Squared, so the
+// knob's middle sounds about half as loud.
+export function setOutputLevel(percent: number): void {
+  outputLevel = (percent / 100) ** 2;
+  if (ctx && master) master.gain.setTargetAtTime(outputLevel, ctx.currentTime, 0.02);
+}
+
+// The loudest moment of the last few hundredths of a second, left and right (0 to 1).
+export function outputLevels(): number[] {
+  return meters.map(meter => {
+    const samples = new Float32Array(meter.fftSize);
+    meter.getFloatTimeDomainData(samples);
+    return samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
+  });
 }
 
 function output(): AudioNode {
@@ -200,7 +231,9 @@ export function strumStroke(
   const strumGain = gain * (0.92 + Math.random() * 0.16);
   const wobble = (Math.random() - 0.5) * 0.012;
   notes.forEach((midi, index) => {
-    const at = when + wobble + index * stagger + (Math.random() - 0.5) * 0.005;
+    // Never before now: the wobble can reach back past the start of the sound clock,
+    // which the browser refuses with an error that took the whole page down.
+    const at = Math.max(context.currentTime, when + wobble + index * stagger + (Math.random() - 0.5) * 0.005);
     let noteGain = strumGain * (1 - index * 0.03);
     // On the beat, dig into the bass strings for a "boom-chick" thump.
     if (withBass && direction === 'down') noteGain *= index === 0 ? 1.45 : index === 1 ? 1.18 : 1;
@@ -269,7 +302,7 @@ export function click(when: number, accent: boolean): void {
   gain.gain.exponentialRampToValueAtTime(0.35, when + 0.002);
   gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
   osc.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(master ?? context.destination);
   osc.start(when);
   osc.stop(when + 0.07);
 }

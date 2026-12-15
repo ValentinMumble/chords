@@ -1,42 +1,56 @@
-/* Wide screens: the song and its transport across the top, then the chord on
-   the left (name over diagram) and the next chord, bars and strum on the right. */
+/* Wide screens: the black screen on the left (the chord's name, the next chord
+   and the diagram), the controls on the case beside it. */
 .songs {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   grid-template-areas:
-    'song transport'
-    'head next'
-    'diagram next'
-    'diagram bars'
-    'diagram strum'
-    'diagram .';
-  grid-template-rows: auto auto auto auto auto 1fr;
-  gap: 1rem 2.5rem;
+    'stage song'
+    'stage panel'
+    'stage transport'
+    'stage bars'
+    'stage strum'
+    'stage actions'
+    'stage .';
+  grid-template-rows: auto auto auto auto auto auto 1fr;
+  gap: 1.25rem 2.25rem;
   align-items: start;
+}
+.stage {
+  grid-area: stage;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head next'
+    'diagram diagram';
+  gap: 0.75rem 1rem;
+  padding: 22px 24px 18px;
+}
+.head {
+  grid-area: head;
+}
+.next {
+  grid-area: next;
+}
+.diagram {
+  grid-area: diagram;
+  justify-self: center;
+  max-width: 100%;
+}
+.diagram svg {
+  display: block;
+  width: 330px;
+  max-width: 100%;
+  height: auto;
 }
 .song {
   grid-area: song;
 }
 .transport {
   grid-area: transport;
-  align-self: center;
 }
-.head {
-  grid-area: head;
-  margin-top: 0.5rem;
-}
-.next {
-  grid-area: next;
-  margin-top: 0.5rem;
-}
-.diagram {
-  grid-area: diagram;
-  justify-self: center;
-}
-.diagram svg {
-  width: 330px;
-  max-width: 100%;
-  height: auto;
+.panel {
+  grid-area: panel;
 }
 .bars {
   grid-area: bars;
@@ -44,27 +58,33 @@
 .strum {
   grid-area: strum;
 }
+.actions {
+  grid-area: actions;
+}
+/* As large as the screen lets the longest name (A7sus4) be beside the next one. */
 .chordTitle {
-  margin: 0;
-  font-size: 88px;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.9;
+  margin: 0 0 0 -0.04em;
+  font-size: min(92px, 17cqi);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
 }
 .chordSub {
-  margin: 6px 0 10px;
+  margin: 4px 0 0;
   font-size: 14px;
   color: var(--muted);
 }
 .label {
-  margin: 0 0 6px;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 8px;
   font-size: 12px;
-  color: var(--muted);
 }
 .libraryTitle {
   margin: 2.5rem 0 1rem;
-  padding-top: 0.5rem;
-  border-top: var(--rule);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
 }
 .emptyGrid {
   font-size: 14px;
@@ -72,75 +92,85 @@
   margin: 0 0 2.5rem;
 }
 
-/* Phones: one column. The chord and the next chord share the first row, and the
-   transport pins above the dock while the stage is on screen (sticky works on
-   flex items, whose containing block is the whole list). */
+/* Phones: one column, with the transport pinned above the dock while the stage
+   is on screen (sticky works on flex items, whose containing block is the whole
+   list). */
 @media (max-width: 600px) {
   .songs {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.75rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
     padding-top: calc(1rem + env(safe-area-inset-top));
   }
   .song {
     order: 0;
-    flex: 1 1 100%;
   }
-  .head {
+  .stage {
     order: 1;
-    flex: 1 1 0;
-    margin-top: 0.25rem;
-  }
-  .next {
-    order: 2;
-    flex: 0 0 auto;
-    margin-top: 0.25rem;
-  }
-  .diagram {
-    order: 3;
-    flex: 1 1 100%;
-    display: flex;
-    justify-content: center;
-  }
-  .diagram svg {
-    width: 280px;
+    padding: 16px 18px 14px;
   }
   .bars {
-    order: 4;
-    flex: 1 1 100%;
+    order: 2;
   }
   .strum {
+    order: 3;
+  }
+  .actions {
+    order: 4;
+  }
+  .panel {
     order: 5;
-    flex: 1 1 100%;
   }
   .transport {
     order: 6;
-    flex: 1 1 100%;
     position: sticky;
     bottom: var(--dock-space);
     z-index: 5;
     margin: 0 calc(-1 * var(--main-pad-right)) 0 calc(-1 * var(--main-pad-left));
-    padding: 10px var(--main-pad-right) 10px var(--main-pad-left);
-    background: var(--bg);
+    padding: 10px var(--main-pad-right) 12px var(--main-pad-left);
+    background: var(--grain) var(--page);
     border-top: 1px solid var(--line);
   }
+  .diagram svg {
+    width: 236px;
+  }
   .chordTitle {
-    font-size: 64px;
+    font-size: 20cqi;
   }
 }
 
-/* Phone landscape: the wide grid, smaller, so the diagram you play from fits
-   without scrolling. */
+/* Phone landscape: the diagram beside the name, smaller, so what you play from
+   fits without scrolling. */
 @media (max-height: 500px) {
   .songs {
-    gap: 0.5rem 1.5rem;
+    grid-template-areas:
+      'stage song'
+      'stage transport'
+      'stage bars'
+      'stage strum'
+      'stage panel'
+      'stage actions'
+      'stage .';
+    gap: 0.6rem 1.25rem;
+  }
+  .stage {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head diagram'
+      'next diagram';
+    grid-template-rows: auto 1fr;
+    gap: 0.5rem 1rem;
+    padding: 14px 18px;
+  }
+  .next {
+    align-self: end;
   }
   .chordTitle {
     font-size: 56px;
   }
   .diagram svg {
     width: auto;
-    height: 190px;
+    height: 210px;
   }
 }

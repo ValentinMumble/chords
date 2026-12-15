@@ -1,67 +1,43 @@
 .transport {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
-/* The one amber light: a square play button. */
-.playBtn {
+/* Big square keys, their word at the top like the device's. */
+.skip,
+.play {
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  width: 60px;
+  height: 60px;
   padding: 0;
-  border: none;
-  border-radius: var(--radius);
+}
+.skip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent);
-  color: var(--on-accent);
-  cursor: pointer;
-  transition: scale 0.15s ease;
+  padding-bottom: 14px;
 }
-.playBtn:active {
-  scale: 0.92;
+.play {
+  width: 68px;
+  padding-bottom: 12px;
+  font-size: 14px;
 }
 .tempo {
   display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.bpm {
-  min-width: 64px;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.bpm span {
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--muted);
-}
-.resetTempo {
-  display: inline-flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  padding: 6px;
-  background: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--accent);
-  cursor: pointer;
+  gap: 12px;
+  min-width: 0;
 }
-.resetTempo:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.tuningHint {
-  font-size: 12px;
-  color: var(--muted);
-  animation: tuning-pulse 1s ease-in-out infinite;
-}
-@keyframes tuning-pulse {
-  50% {
-    opacity: 0.4;
+@media (max-width: 600px) {
+  .transport {
+    gap: 8px;
+  }
+  .skip {
+    width: 48px;
+  }
+  .tempo {
+    gap: 8px;
   }
 }

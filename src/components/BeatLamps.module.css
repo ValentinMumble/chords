@@ -1,0 +1,40 @@
+.lamps {
+  display: inline-flex;
+  gap: 14px;
+}
+.lamps span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1;
+}
+.lamps span::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--led-off);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.45),
+    0 1px 0 var(--shine);
+}
+/* Bars have 2 to 6 beats, so each lamp blinks briefly at its own beat. */
+.lamps .running::before {
+  animation: lamp var(--bar) var(--delay) infinite;
+}
+@keyframes lamp {
+  0% {
+    background: #ff3a14;
+    box-shadow: 0 0 7px #ff3a14;
+  }
+  12% {
+    background: #ff3a14;
+    box-shadow: 0 0 7px #ff3a14;
+  }
+  20%,
+  100% {
+    background: var(--led-off);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45);
+  }
+}

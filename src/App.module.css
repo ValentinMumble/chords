@@ -6,15 +6,14 @@
   z-index: 10;
   isolation: isolate;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px 28px;
   flex-wrap: wrap;
-  padding: calc(0.7rem + env(safe-area-inset-top)) 0 0.55rem;
-  margin-bottom: 1.25rem;
-  border-bottom: var(--rule);
+  padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+  margin-bottom: 0.5rem;
 }
-/* The bar's black, edge to edge, so content scrolls under it unseen. Reaches
+/* The bar's grey, edge to edge, so content scrolls under it unseen. Reaches
    exactly the screen edges: the gap beside the centred 1100px column plus main's
    side padding. Never further: on phones any overflow widens the layout
    viewport, and pinned elements then drift with the page. */
@@ -23,10 +22,28 @@
   position: absolute;
   z-index: -1;
   top: 0;
-  bottom: -3px;
+  bottom: 0;
   left: calc(-1 * (max(0px, (100vw - 1100px) / 2) + var(--main-pad-left)));
   right: calc(-1 * (max(0px, (100vw - 1100px) / 2) + var(--main-pad-right)));
-  background: var(--bg);
+  background: var(--grain) var(--page);
+}
+.topbar h1 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+/* The four mounts in the EP/BC-1's corners: rings standing on the case. */
+.mounts {
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(
+      circle at 50% 46%,
+      #4a4a49 0 4px,
+      var(--key-hi) 4.5px 7px,
+      rgba(0, 0, 0, 0.35) 7.5px,
+      transparent 10px
+    )
+    0 0 / 22px 22px;
 }
 /* The title is a plain-looking button that scrolls back to the top. */
 .logo {
@@ -38,29 +55,17 @@
   letter-spacing: inherit;
   cursor: pointer;
 }
-/* The sections as flat bold words; the current one black on white. */
+/* The sections as a row of keys, the current one down with its light on. */
 .sections {
   display: flex;
-  gap: 2px;
+  gap: 5px;
 }
 .sections button {
-  padding: 4px 10px;
-  border: none;
-  border-radius: 0;
-  background: none;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.sections button.sectionActive {
-  background: var(--ink);
-  color: var(--bg);
-}
-@media (hover: hover) {
-  .sections button:not(.sectionActive):hover {
-    color: var(--accent);
-  }
+  min-width: 78px;
+  min-height: 44px;
+  padding: 14px 10px 4px;
+  font-size: 12px;
+  line-height: 1.2;
 }
 /* A section's name as a big title: phones only (wide screens show it in the
    top bar). */
@@ -80,13 +85,11 @@
   }
   .pageTitle {
     display: block;
-    padding: calc(1rem + env(safe-area-inset-top)) 0 0.25rem;
-    font-size: 34px;
-    line-height: 1.1;
+    padding: calc(1rem + env(safe-area-inset-top)) 0 0.5rem;
   }
-  /* Liquid glass, the same recipe as the docks of Statva, Tillroll and hk (their dark values): a see-through capsule
-     with a sheen across the top, a bright rim above and below, a hairline and a soft shadow, over a light blur, and a
-     lens that slides under the current tab. */
+  /* Liquid glass, the same recipe as the docks of Statva, Tillroll and hk: a see-through capsule tinted with the page,
+     a sheen across the top, a bright rim above and below, a hairline and a soft shadow, over a light blur, and a lens
+     that slides under the current tab. Over a black screen it takes the dark values (.over-screen). */
   .tabBar {
     position: fixed;
     z-index: 20;
@@ -97,14 +100,13 @@
     gap: 2px;
     padding: 5px;
     border-radius: 999px;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%), rgba(28, 28, 32, 0.3);
+    background: var(--dock-sheen), var(--dock);
     -webkit-backdrop-filter: blur(14px) saturate(190%);
     backdrop-filter: blur(14px) saturate(190%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-      0 0 0 0.5px rgba(255, 255, 255, 0.12),
-      0 10px 30px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--dock-edge);
+    transition:
+      background-color 200ms ease,
+      box-shadow 200ms ease;
   }
   /* One tab wide: the bar minus its padding and gaps, split by --count. */
   .tabGlow {
@@ -114,11 +116,12 @@
     left: 5px;
     width: calc((100% - 10px - (var(--count) - 1) * 2px) / var(--count));
     border-radius: 999px;
-    background: rgba(118, 118, 128, 0.24);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: var(--lens);
+    box-shadow: inset 0 1px 0 var(--lens-edge);
     transform: translateX(calc(var(--index) * (100% + 2px)));
     transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  /* Labels in the system's type, as the shared recipe has them. */
   .tab {
     position: relative;
     z-index: 1;
@@ -126,25 +129,25 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1px;
+    gap: 2px;
     padding: 6px 0 4px;
     border: none;
     border-radius: 999px;
     background: transparent;
     color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     font-size: 10px;
     font-weight: 600;
     cursor: pointer;
     transition:
-      background 0.25s ease,
-      color 0.25s ease,
-      scale 0.2s ease;
+      color 200ms ease,
+      scale 200ms ease;
   }
   .tab:active {
     scale: 0.95;
   }
-  .tabActive {
-    color: var(--accent);
+  .tabActive svg {
+    color: var(--orange);
   }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) {
@@ -155,20 +158,21 @@
 /* Asked for less transparency: a solid bar. */
 @media (max-width: 600px) and (prefers-reduced-transparency: reduce) {
   .tabBar {
-    background: #1c1c20;
+    background: var(--page);
   }
 }
 /* Short viewport (phone landscape): not sticky, since on a ~370px-tall screen a
-   pinned bar eats too much; smaller words. (relative, not static, so the black
+   pinned bar eats too much; lower keys. (relative, not static, so the grey
    ::before still anchors to it.) */
 @media (max-height: 500px) {
   .topbar {
     position: relative;
-    padding: calc(0.4rem + env(safe-area-inset-top)) 0 0.35rem;
-    margin-bottom: 0.75rem;
+    padding: calc(8px + env(safe-area-inset-top)) 0 8px;
   }
   .sections button {
-    font-size: 13px;
-    padding: 3px 8px;
+    min-width: 66px;
+    min-height: 34px;
+    padding: 10px 8px 2px;
+    font-size: 12px;
   }
 }

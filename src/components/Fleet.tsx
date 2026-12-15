@@ -1,5 +1,6 @@
 import {FLEET, isStrung, type GuitarType, type StrungType} from '../data/fleet';
 import {GuitarArt} from './GuitarArt';
+import {padded, Readout} from './Readout';
 import styles from './Fleet.module.css';
 
 // Rough string-life windows in days, per instrument type. Acoustic strings dull
@@ -78,14 +79,10 @@ export function Fleet() {
   return (
     <div className={styles.fleet}>
       <div className={styles.summary}>
-        <div className={styles.stat}>
-          <span className={styles.statValue}>{instrumentCount}</span>
-          <span className={styles.statLabel}>instruments</span>
-        </div>
-        <div className={styles.stat}>
-          <span className={styles.statValue}>€{total.toLocaleString('en-US')}</span>
-          <span className={styles.statLabel}>total paid</span>
-        </div>
+        <Readout items={[{label: 'Guitars', text: padded(instrumentCount), name: `${instrumentCount} instruments`}]} />
+        <Readout
+          items={[{label: 'Total paid, €', text: padded(total, 5), name: `€${Math.round(total)} paid in all`}]}
+        />
       </div>
       {FLEET.map(instrument => (
         <section className={styles.card} key={instrument.name}>
@@ -96,16 +93,16 @@ export function Fleet() {
               <GuitarArt type={instrument.type} color={instrument.color} />
             )}
             <div className={styles.title}>
-              <h2>{instrument.name}</h2>
+              <h2 className="as-written">{instrument.name}</h2>
               <span className={styles.kind}>{instrument.kind}</span>
             </div>
           </div>
-          <p className={styles.blurb}>{instrument.blurb}</p>
+          <p className={`as-written ${styles.blurb}`}>{instrument.blurb}</p>
           <dl className={styles.specs}>
             {instrument.specs.map(spec => (
               <div className={styles.spec} key={spec.label}>
                 <dt>{spec.label}</dt>
-                <dd>{spec.value}</dd>
+                <dd className="as-written">{spec.value}</dd>
               </div>
             ))}
             <div className={styles.spec}>

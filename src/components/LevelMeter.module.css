@@ -1,0 +1,33 @@
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 36px;
+}
+.sides {
+  display: flex;
+  justify-content: space-around;
+  padding: 0 3px;
+  font-size: 12px;
+  line-height: 1;
+}
+.meter {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 0;
+  background: #0a0606;
+  box-shadow:
+    inset 0 2px 4px #000000,
+    0 1px 0 var(--shine);
+}
+/* Nine lights of 4px, 2px apart: lit ones from the bottom, over the dim ones. */
+.meter span {
+  --lit: 0;
+  width: 10px;
+  height: 52px;
+  background:
+    linear-gradient(#ff2217, #ff2217) 0 100% / 100% calc(var(--lit) * 6px - 2px) no-repeat,
+    rgba(255, 34, 23, 0.14);
+  mask: repeating-linear-gradient(to top, #000 0 4px, transparent 4px 6px);
+}

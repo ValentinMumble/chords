@@ -68,12 +68,12 @@ function TabStaff({
         bars.map((_, index) => (
           <g key={`hdr${index}`}>
             {firstBar !== undefined && (
-              <text x={barLines[index] + 3} y={10} fontSize={9} fill="var(--faint)">
+              <text x={barLines[index] + 3} y={10} fontSize={9} fill="var(--muted)">
                 {firstBar + index}
               </text>
             )}
             {chords?.[index] && (
-              <text x={barLines[index] + 3} y={26} fontSize={12} fontWeight={500} fill="var(--muted)">
+              <text x={barLines[index] + 3} y={26} fontSize={12} fill="var(--ink-soft)">
                 {chords[index]}
               </text>
             )}
@@ -89,7 +89,7 @@ function TabStaff({
             y1={stringY(row)}
             x2={endX}
             y2={stringY(row)}
-            stroke="var(--line)"
+            stroke="var(--axis)"
             strokeWidth={STRING_WIDTHS[row]}
           />
         </g>
@@ -101,20 +101,30 @@ function TabStaff({
           y1={stringY(0)}
           x2={bx}
           y2={stringY(5)}
-          stroke="var(--line)"
+          stroke="var(--axis)"
           strokeWidth={index === 0 || index === allBars.length - 1 ? 1.6 : 0.9}
         />
       ))}
       {activeCol !== undefined && activeCol >= 0 && activeCol < columns.length && (
-        <rect
-          className={styles.playhead}
-          x={columns[activeCol].x - colW / 2}
-          y={stringY(0) - ROW_H / 2}
-          width={colW}
-          height={ROW_H * 5 + ROW_H}
-          rx={4}
-          fill="var(--accent-soft)"
-        />
+        <>
+          <rect
+            className={styles.playhead}
+            x={columns[activeCol].x - colW / 2}
+            y={stringY(0) - ROW_H / 2}
+            width={colW}
+            height={ROW_H * 5 + ROW_H}
+            fill="var(--band)"
+          />
+          {/* Its light, along the top: the one orange thing on the tab that is not a finger. */}
+          <rect
+            className={styles.playhead}
+            x={columns[activeCol].x - colW / 2}
+            y={stringY(0) - ROW_H / 2 - 2}
+            width={colW}
+            height={2.5}
+            fill="var(--orange)"
+          />
+        </>
       )}
       {columns.map(({col, x}, colIndex) =>
         col.map((cell, row) =>
@@ -125,7 +135,7 @@ function TabStaff({
                 y={stringY(row) - 9}
                 width={cell.fret > 9 ? 20 : 14}
                 height={18}
-                fill={activeCol === colIndex ? 'var(--accent-soft)' : 'var(--panel)'}
+                fill={activeCol === colIndex ? 'var(--band)' : 'var(--page)'}
               />
               <text
                 x={x}
@@ -133,7 +143,7 @@ function TabStaff({
                 dominantBaseline="central"
                 textAnchor="middle"
                 fontSize={14}
-                fontWeight={600}
+                fontWeight={500}
                 fill={cell.finger ? FINGER_COLORS[cell.finger] : 'var(--ink)'}
               >
                 {cell.fret}
@@ -269,22 +279,24 @@ export function TabBlock({
   return (
     <div className={styles.block}>
       {caption && <p className={styles.caption}>{caption}</p>}
-      {rows.map((row, index) => {
-        const rowCols = row.bars.reduce((sum, bar) => sum + bar.length, 0);
-        const local = playingCol === undefined ? -1 : playingCol - row.colOffset;
-        return (
-          <div className={styles.row} key={index}>
-            <TabStaff
-              bars={row.bars}
-              chords={row.chords}
-              firstBar={row.start}
-              activeCol={local >= 0 && local < rowCols ? local : -1}
-              subdiv={subdiv}
-              showRhythm={showRhythm}
-            />
-          </div>
-        );
-      })}
+      <div className={`screen ${styles.rows}`}>
+        {rows.map((row, index) => {
+          const rowCols = row.bars.reduce((sum, bar) => sum + bar.length, 0);
+          const local = playingCol === undefined ? -1 : playingCol - row.colOffset;
+          return (
+            <div className={styles.row} key={index}>
+              <TabStaff
+                bars={row.bars}
+                chords={row.chords}
+                firstBar={row.start}
+                activeCol={local >= 0 && local < rowCols ? local : -1}
+                subdiv={subdiv}
+                showRhythm={showRhythm}
+              />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

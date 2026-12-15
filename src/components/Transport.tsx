@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import type {SongPlayback} from '../hooks/useSongPlayback';
 import {isSoundLoaded, preloadSound, whenSoundReady} from '../audio';
-import {SoundPicker} from './SoundPicker';
-import {Metronome} from './Metronome';
+import {Knob} from './Knob';
+import {padded, Readout} from './Readout';
 import styles from './Transport.module.css';
 
 interface TransportProps {
@@ -10,86 +10,63 @@ interface TransportProps {
   bpm: number;
   recommendedBpm: number;
   onBpmChange: (bpm: number) => void;
-  sound: string;
-  onSoundChange: (sound: string) => void;
+  // To the bar before or after while playing, else to the chord before or after.
+  onStep: (step: number) => void;
 }
 
 const BPM_MIN = 40;
 const BPM_MAX = 160;
 const BPM_STEP = 2;
 
-// Play, tempo and sound in one strip: beside the song on wide screens, pinned
-// above the dock on phones.
-export function Transport({playback, bpm, recommendedBpm, onBpmChange, sound, onSoundChange}: TransportProps) {
+// Skip keys, tempo and play in one strip, play at the far right as on the
+// EP/BC-1: under the song on wide screens, pinned above the dock on phones.
+export function Transport({playback, bpm, recommendedBpm, onBpmChange, onStep}: TransportProps) {
   const {playing, togglePlay} = playback;
   const [tuning, setTuning] = useState(false);
 
-  function handlePlay(): void {
+  async function handlePlay(): Promise<void> {
     const starting = !playing;
     togglePlay();
     if (starting && !isSoundLoaded()) {
       setTuning(true);
-      whenSoundReady().then(() => setTuning(false));
+      await whenSoundReady();
+      setTuning(false);
     }
   }
 
   return (
     <div className={styles.transport}>
-      <button
-        className={styles.playBtn}
-        aria-label={playing ? 'Stop' : 'Play'}
-        onPointerEnter={preloadSound}
-        onClick={handlePlay}
-      >
-        {playing ? (
-          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-            <rect x="2" y="2" width="12" height="12" rx="1.5" fill="currentColor" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-            <path d="M3.5 1.8 L13.5 8 L3.5 14.2 Z" fill="currentColor" />
-          </svg>
-        )}
+      <button className={`key key-dark ${styles.skip}`} aria-label="Back one" onClick={() => onStep(-1)}>
+        <svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true">
+          <path d="M2 1v10M14 1v10L5 6z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" />
+        </svg>
+      </button>
+      <button className={`key key-dark ${styles.skip}`} aria-label="Forward one" onClick={() => onStep(1)}>
+        <svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true">
+          <path d="M14 1v10M2 1v10l9-5z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" />
+        </svg>
       </button>
       <div className={styles.tempo}>
-        <Metronome
-          key={playing ? 'play' : 'idle'}
-          playing={playing}
-          beatSeconds={60 / bpm}
-          bpm={bpm}
+        <Readout items={[{label: tuning ? 'Loading' : 'Tempo', text: padded(bpm), name: `${bpm} bpm`}]} />
+        {/* The orange mark is the song's own tempo: a double tap goes back to it. */}
+        <Knob
+          label=""
+          value={bpm}
           min={BPM_MIN}
           max={BPM_MAX}
           step={BPM_STEP}
-          onBpmChange={onBpmChange}
+          home={recommendedBpm}
+          valueText={`${bpm} bpm`}
+          onChange={onBpmChange}
         />
-        <output className={styles.bpm}>
-          {bpm} <span>bpm</span>
-        </output>
-        <button
-          className={styles.resetTempo}
-          aria-label="Reset to recommended tempo"
-          title="Reset to recommended tempo"
-          disabled={bpm === recommendedBpm}
-          onClick={() => onBpmChange(recommendedBpm)}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="1 4 1 10 7 10" />
-            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-          </svg>
-        </button>
       </div>
-      {tuning && <span className={styles.tuningHint}>tuning up…</span>}
-      <SoundPicker sound={sound} onChange={onSoundChange} />
+      <button
+        className={`key key-blue led ${styles.play}${playing ? ' is-on' : ''}`}
+        onPointerEnter={preloadSound}
+        onClick={handlePlay}
+      >
+        {playing ? 'Stop' : 'Play'}
+      </button>
     </div>
   );
 }

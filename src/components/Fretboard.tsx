@@ -153,15 +153,15 @@ export function Fretboard({chord, variant = 'full'}: {chord: Chord; variant?: Va
           y1={geo.nutY}
           x2={stringX(stringIndex)}
           y2={fretY(geo.fretCount)}
-          stroke="var(--line)"
+          stroke="var(--axis)"
           strokeWidth={1 + stringIndex * geo.stringTaper}
         />
       ))}
       {fretRows.map(row => (
         <g key={row}>
-          <line x1={geo.x0} y1={fretY(row)} x2={stringX(5)} y2={fretY(row)} stroke="var(--line)" strokeWidth={1} />
+          <line x1={geo.x0} y1={fretY(row)} x2={stringX(5)} y2={fretY(row)} stroke="var(--axis)" strokeWidth={1} />
           {geo.showFretNumbers && (
-            <text x={geo.x0 - 26} y={fretY(row) - geo.fretGap / 2 + 4} fontSize={12} fill="var(--faint)">
+            <text x={geo.x0 - 26} y={fretY(row) - geo.fretGap / 2 + 4} fontSize={12} fill="var(--muted)">
               {baseFret + row - 1}
             </text>
           )}
@@ -189,7 +189,7 @@ export function Fretboard({chord, variant = 'full'}: {chord: Chord; variant?: Va
             y={geo.nutY - geo.muteOffset}
             textAnchor="middle"
             fontSize={geo.muteFontSize}
-            fill="var(--faint)"
+            fill="var(--muted)"
             style={{opacity: fret === -1 ? 1 : 0}}
           >
             ✕
@@ -211,8 +211,7 @@ export function Fretboard({chord, variant = 'full'}: {chord: Chord; variant?: Va
                 y={fretY(geo.fretCount) + 28}
                 textAnchor="middle"
                 fontSize={14}
-                fontWeight={500}
-                fill="var(--muted)"
+                fill="var(--ink-soft)"
               >
                 {OPEN_STRINGS[stringIndex].en}
               </text>
@@ -221,7 +220,7 @@ export function Fretboard({chord, variant = 'full'}: {chord: Chord; variant?: Va
                 y={fretY(geo.fretCount) + 44}
                 textAnchor="middle"
                 fontSize={11}
-                fill="var(--faint)"
+                fill="var(--muted)"
               >
                 {OPEN_STRINGS[stringIndex].fr}
               </text>
@@ -244,7 +243,7 @@ export function Fretboard({chord, variant = 'full'}: {chord: Chord; variant?: Va
                 y={geo.dotFontSize * 0.35}
                 textAnchor="middle"
                 fontSize={geo.dotFontSize}
-                fontWeight={600}
+                fontWeight={500}
                 fill="var(--on-finger)"
               >
                 {dot.finger}
@@ -261,7 +260,7 @@ export function Fretboard({chord, variant = 'full'}: {chord: Chord; variant?: Va
                   y={geo.dotFontSize * 0.35}
                   textAnchor="middle"
                   fontSize={geo.dotFontSize}
-                  fontWeight={600}
+                  fontWeight={500}
                   fill="var(--on-finger)"
                 >
                   {dot.finger}

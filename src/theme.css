@@ -1,30 +1,52 @@
-/* Design tokens + base resets: Stage. A black page, white type in Inter Tight,
-   big bold numbers, square corners, thin rules between things and a 3px white
-   rule under each heading; amber is the one light on stage (play, the current
-   bar, the active choice). Always dark. Liquid glass is kept only for the phone
-   dock (App.module.css). Imported before style.css so the variables reach every
-   rule. */
+/* Design tokens + base resets: a machine, after Teenage Engineering's EP/BC-1
+   CD player. A cast grey case with a fine grain, square keys sunk in black
+   sockets (grey, black, and blue for play), knobs in dishes, red seven-segment
+   numbers, a black screen for what you play from (chord diagram, tabs, scale
+   board, tuner), small squared capitals printed on the case, and orange only for
+   what is on. Light and dark. Liquid glass is kept for the phone dock only.
+   Imported first, so every other rule can build on it. */
 :root {
-  color-scheme: dark;
-  --font: 'Inter Tight Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --bg: #0b0b0b;
-  --panel: #161616; /* opaque inset panels (tab staff, scale board), so SVG masks hide lines */
-  --fill: rgba(255, 255, 255, 0.08); /* buttons, chips, menus */
-  --ink: #ffffff;
-  --muted: rgba(255, 255, 255, 0.6);
-  --faint: rgba(255, 255, 255, 0.4);
-  --line: rgba(255, 255, 255, 0.18);
-  --rule: 3px solid var(--ink); /* under the title bar and each heading */
-  --accent: #ffb340;
-  --accent-soft: #3a2c14; /* opaque, so SVG masks behind digits still hide lines */
-  --on-accent: #111111; /* text on the accent */
-  --radius: 6px;
-  /* Status colours (iOS system green / orange / red, dark-mode shades). */
-  --good: #30d158;
-  --close: #ff9f0a;
-  --off: #ff453a;
-  /* One colour per fretting finger (1 index … 4 pinky), on diagrams and tabs:
-     bright enough to read as coloured digits on black, with dark digits on the
+  color-scheme: light;
+  /* Squared and even, like the device's own lettering; shipped with the app. */
+  --font: 'Jura Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* The case, and a sunken part of it. */
+  --page: #a3a3a1;
+  --sunk: #929290;
+  /* The casting's grain, over the page and what is pinned on it. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .15 0 0 0 0 .15 0 0 0 0 .15 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.38'/%3E%3C/svg%3E");
+  /* The light that catches a lower edge cut in the case. */
+  --shine: rgba(255, 255, 255, 0.42);
+  --dish-dark: #787876;
+  --dish-light: #b6b6b4;
+  /* Keys: the black socket, and the cap's lit and shaded sides. */
+  --socket: #0b0b0c;
+  --key-hi: #cdcdcb;
+  --key: #b4b4b2;
+  --led-off: #7a7a79;
+  --ink: #111212;
+  --ink-soft: #333432;
+  --muted: #383836;
+  --line: #828280;
+  --axis: #747472;
+  /* What is on: a key's light, the playhead. Never a title, a link or a decoration. */
+  --orange: #ff4b12;
+  --focus: #1746a8;
+  /* Status colours, always beside a word. */
+  --good: #004320;
+  --close: #4e3200;
+  --off: #711500;
+  /* The phone's dock: the shared liquid glass recipe. */
+  --dock: color-mix(in srgb, var(--page) 30%, transparent);
+  --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+  --dock-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.35), 0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 10px 30px rgba(0, 0, 0, 0.12);
+  --lens: rgba(118, 118, 128, 0.16);
+  --lens-edge: rgba(255, 255, 255, 0.5);
+  /* The screen's corners: nearly square, as everything cut in the case. */
+  --radius: 4px;
+  /* One colour per fretting finger (1 index … 4 pinky), on diagrams and tabs.
+     Only ever on the black screen, so one value each, with dark digits on the
      dots (--on-finger). */
   --finger-1: #ff6b3d;
   --finger-2: #f2c230;
@@ -37,10 +59,66 @@
   --safe-right: env(safe-area-inset-right);
   /* main's side padding, shared with the top bar so it can reach the screen
      edges exactly (see App.module.css .topbar::before). */
-  --main-pad-left: max(1.25rem, var(--safe-left));
-  --main-pad-right: max(1.25rem, var(--safe-right));
+  --main-pad-left: max(1rem, var(--safe-left));
+  --main-pad-right: max(1rem, var(--safe-right));
   /* The phone dock's height above the home indicator, for what pins above it. */
   --dock-space: calc(76px + env(safe-area-inset-bottom));
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #141415;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.18'/%3E%3C/svg%3E");
+    --sunk: #0e0e0f;
+    --shine: rgba(255, 255, 255, 0.16);
+    --dish-dark: #0b0b0c;
+    --dish-light: #29292b;
+    --socket: #050505;
+    --key-hi: #4b4b4e;
+    --key: #37373a;
+    --led-off: #5a5a5d;
+    --ink: #f3f3f0;
+    --ink-soft: #dcdcd9;
+    --muted: #a8a9ab;
+    --line: #303033;
+    --axis: #4a4a4e;
+    --focus: #2f7dff;
+    --good: #1fc47a;
+    --close: #f5a300;
+    --off: #ff6a3d;
+    --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
+    --dock-edge:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.45);
+    --lens: rgba(118, 118, 128, 0.24);
+    --lens-edge: rgba(255, 255, 255, 0.12);
+  }
+}
+/* The screen is black in both modes, so what is on it takes these colours; so
+   does the dock while a screen passes under it (hooks/useOverScreen.ts). */
+.screen,
+.over-screen {
+  color-scheme: dark;
+  --page: #050505;
+  --sunk: #1c1c1e;
+  --ink: #ffffff;
+  --ink-soft: #dcdcd9;
+  --muted: #9a9b9d;
+  --line: #2b2b2d;
+  --axis: #4a4a4e;
+  /* The column being played on a tab: opaque, since the digits' masks use it too. */
+  --band: #343437;
+  --good: #1fc47a;
+  --close: #f5a300;
+  --off: #ff6a3d;
+  --dock: color-mix(in srgb, var(--page) 30%, transparent);
+  --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
+  --dock-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.45);
+  --lens: rgba(118, 118, 128, 0.24);
+  --lens-edge: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
 }
 :root[data-notch='left'] {
   --safe-right: 0px;
@@ -56,23 +134,35 @@ html {
      positioning keeps working. */
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
-  background: var(--bg);
+  background: var(--grain) var(--page);
 }
+/* All capitals on the case, as printed there (labels stay in sentence case in the
+   code, for screen readers and copies), except names: see .as-written in
+   style.css. The larger the type, the thinner: 300 from 20px, 500 under that. */
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-transform: uppercase;
   -webkit-tap-highlight-color: transparent;
 }
 button {
   font-family: inherit;
+  text-transform: inherit;
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
+}
+strong,
+b {
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 main {
   max-width: 1100px;
@@ -82,8 +172,9 @@ main {
 }
 h1 {
   font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
   margin: 0;
 }
 /* Short viewport (phone landscape): smaller title. */

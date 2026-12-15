@@ -11,24 +11,26 @@
 }
 .caption {
   margin: 0 0 6px;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: 13px;
+  color: var(--muted);
+}
+/* One black screen for the whole tab, its rows one under the other. */
+.rows {
+  padding: 8px 16px;
 }
 .row {
   overflow-x: auto;
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 10px 14px;
+  padding: 6px 0;
 }
 /* Phone landscape: cap each staff so two rows always fit the screen height
    (dvh follows Safari's collapsing bars). A max (not fixed) height keeps the
    panel hugging the tab, with no empty bands above and below it. */
 @media (max-height: 500px) {
-  .row {
-    padding: 6px 10px;
+  .rows {
+    padding: 6px 12px;
   }
-  .row + .row {
-    margin-top: 6px;
+  .row {
+    padding: 3px 0;
   }
   .staff {
     max-height: calc(50dvh - 18px);

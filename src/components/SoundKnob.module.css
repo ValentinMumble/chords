@@ -1,0 +1,20 @@
+/* As wide as the longest name, so the panel does not move from sound to sound. */
+.name {
+  position: relative;
+  width: 112px;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+}
+/* The real menu, invisible, over the name. */
+.name select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  opacity: 0;
+}
+.name:has(select:focus-visible) {
+  outline: 2px solid var(--focus);
+}

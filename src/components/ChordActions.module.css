@@ -1,34 +1,25 @@
-/* Two amber words; the arpeggio's progress fills in under its word. */
+/* Two keys; the arpeggio's progress runs in orange along the foot of its key. */
 .actions {
   display: flex;
   gap: 6px;
-  margin-left: -10px;
 }
 .actions button {
   position: relative;
   overflow: hidden;
-  background: none;
-  border: none;
-  color: var(--accent);
-  font-size: 15px;
-  font-weight: 700;
-  padding: 6px 10px;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.actions button:active {
-  transform: scale(0.96);
-}
-.label {
-  position: relative;
-  z-index: 1;
+  flex: 1;
+  max-width: 180px;
+  min-height: 42px;
+  padding: 0 16px;
 }
 .arpProgress {
   position: absolute;
-  inset: 0;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 3px;
   transform: scaleX(0);
   transform-origin: left;
-  background: var(--accent-soft);
+  background: var(--orange);
   animation-name: arp-fill;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
@@ -45,5 +36,10 @@
 @media (prefers-reduced-motion: reduce) {
   .arpProgress {
     animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .actions button {
+    max-width: none;
   }
 }

@@ -40,7 +40,7 @@ function CollapsibleExercise({
   children: ReactNode;
 }) {
   const [open, setOpen] = usePersistedState(`exercise:${id}:open`, true);
-  // "Someday — The Strokes": the song in bold, the artist after it in grey.
+  // "Someday — The Strokes": the song, then the artist in grey.
   const [song, artist] = title.split(' — ');
   useEffect(() => {
     if (linked) setOpen(true);
@@ -55,7 +55,7 @@ function CollapsibleExercise({
         <span className="exercise-caret" aria-hidden="true">
           {open ? '▾' : '▸'}
         </span>
-        <h2>
+        <h2 className="as-written">
           {song}
           {artist && <span className="exercise-artist"> {artist}</span>}
         </h2>
@@ -182,7 +182,7 @@ export function Exercises({
             {overall}
             {!hasOwnerKey() && (
               <button
-                className="practice-sync"
+                className="link-button"
                 onClick={() => {
                   const key = window.prompt('Paste the owner key to share this log with your other devices');
                   if (key?.trim()) setOwnerKey(key);
@@ -199,6 +199,7 @@ export function Exercises({
           {INDEX.map(({id, label}) => (
             <button
               key={id}
+              className="key led-side as-written"
               data-id={id}
               aria-current={highlighted === id ? 'true' : undefined}
               onClick={() => {
@@ -221,7 +222,7 @@ export function Exercises({
           >
             {card.tabs.map(({note, ...tab}) => (
               <Fragment key={tab.storageKey}>
-                {note && <p className="exercise-note">{note}</p>}
+                {note && <p className="exercise-note as-written">{note}</p>}
                 <PlayableTab {...tab} {...shared} logId={card.id} />
               </Fragment>
             ))}

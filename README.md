@@ -12,13 +12,13 @@ Built with Vite, React, and TypeScript.
 
 **Practice:** tabs for riffs and exercises, with finger colours, a rhythm lane and a play button with adjustable tempo.
 
-![Practice tab on desktop, dark mode](docs/screenshots/practice-desktop.png)
+![Practice tab on desktop](docs/screenshots/practice-desktop.png)
 
 **Scales and Tuner on a phone:** scale boxes with French note names, and a microphone tuner with a cents meter.
 
 |                                        Scales                                         |                                                         Tuner                                                          |
 | :-----------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/scales-phone.png" alt="Scales tab on a phone" width="300"> | <img src="docs/screenshots/tuner-phone.png" alt="Tuner tab on a phone, showing an A string 24 cents flat" width="300"> |
+| <img src="docs/screenshots/scales-phone.png" alt="Scales tab on a phone" width="300"> | <img src="docs/screenshots/tuner-phone.png" alt="Tuner tab on a phone" width="300"> |
 
 ## Features
 
@@ -26,7 +26,7 @@ Built with Vite, React, and TypeScript.
 
 - 11 songs grouped by difficulty, each with its own tempo, strum pattern (including two-bar patterns) or fingerpicking, 6/8 where needed, and the capo shown with the song
 - Looping play-along: the chord diagram follows the current bar, a next-up card shows the coming chord, and a sweeping marker follows the strum pattern
-- Drag across the bar chips to loop a section; drag the metronome to change tempo
+- Drag across the bar chips to loop a section; turn the tempo knob (a double tap goes back to the song's own), pick the sound and set the level with the other two, and follow the beat lamps and the level meter
 - Chord library of 32 chords (open majors and minors, barre shapes, 7ths, sus and add chords) with filters, finger-coloured diagrams, open/muted string markers and barre indicators
 - French chord names (Do, Ré, Mi…) next to the English ones
 
@@ -55,7 +55,7 @@ Built with Vite, React, and TypeScript.
 **Everywhere**
 
 - Real guitar sound via [soundfont-player](https://github.com/danigb/soundfont-player) with 8 sounds (steel and nylon acoustic, clean, jazz, muted, overdriven and distorted electric, harmonics) and a Web Audio fallback while samples load
-- Stage look: a black page, white type in Inter Tight (shipped with the app), big bold chord names, square corners and amber as the one accent; wide screens show the sections as bold words in the top bar, phones a liquid glass dock (the only glass left); built for iPhone in portrait and landscape, with a home screen icon
+- Looks like a Teenage Engineering machine (after the EP/BC-1): a cast grey case, square keys with lights, knobs, red digits and a black screen for diagrams, tabs, the scale board and the tuner; light and dark; phones get a liquid glass dock (the only glass); built for iPhone in portrait and landscape, with a home screen icon
 - Keyboard shortcuts: `←` / `→` to change chord (or jump bars while a song plays), `space` to play or pause, `s` to strum, `a` for an arpeggio
 - Choices are saved in the browser (chord, song, tempo, sound, folded cards, scale), so they survive a reload
 - Opens at once and works offline once visited: the app and every guitar sound played once are kept by a service worker (`sw/sw.js`); a new deploy installs in the background and the app reloads into it

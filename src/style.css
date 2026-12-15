@@ -1,79 +1,178 @@
 /* Global styles only. Component-specific styles live in per-component
-   *.module.css files; design tokens + base resets live in theme.css. What
-   remains here is base element styling and the few widgets shared across
-   components. */
+   *.module.css files (loaded after this one, so they can adjust a shared
+   piece); design tokens + base resets live in theme.css. What remains here is
+   base element styling and the pieces shared across components: the screen,
+   the keys and their lights, the practice cards. */
 
-/* Base elements */
-/* Slider: a thin track and a tall white bar for a thumb (wide enough to grab). */
-input[type='range'] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 120px;
-  height: 4px;
-  background: var(--line);
-  border-radius: 0;
+/* Names keep their capitals: a chord (A is not a), a note, a song, an artist, a
+   piece of gear, and any text that holds some. Drawings too: they are all names. */
+.as-written,
+svg,
+input {
+  text-transform: none;
+}
+
+/* The screen: black in both modes (its colours are in theme.css), glass let into
+   the case. */
+.screen {
+  border-radius: var(--radius);
+  background: var(--page);
+  box-shadow:
+    inset 0 2px 6px #000000,
+    0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* A key: a cap standing in a black socket, which goes down when pressed. Every
+   button is one. Grey by default, black for choices, blue for play. */
+.key {
+  --cap-hi: var(--key-hi);
+  --cap: var(--key);
+  position: relative;
+  isolation: isolate;
+  border: none;
+  border-radius: 2px;
+  background: var(--socket);
+  box-shadow: 0 1px 0 var(--shine);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
 }
-input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 8px;
-  height: 24px;
-  border-radius: 1px;
-  background: var(--ink);
+.key::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: 6px;
+  background: linear-gradient(165deg, var(--cap-hi), var(--cap));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, var(--gloss, 0.45)),
+    inset -1px -2px 2px rgba(0, 0, 0, 0.22),
+    3px 6px 7px rgba(0, 0, 0, 0.32);
 }
-input[type='range']::-moz-range-thumb {
-  width: 8px;
-  height: 24px;
+.key-dark {
+  --cap-hi: #343436;
+  --cap: #1c1c1d;
+  --gloss: 0.18;
+  --led-off: #59595c;
+  color: #f4f4f2;
+}
+.key-blue {
+  --cap-hi: #21468a;
+  --cap: #10285a;
+  --gloss: 0.25;
+  --led-off: #0a1a3d;
+  color: #ffffff;
+}
+.key:active:not(:disabled)::after,
+.led:is(.is-on, [aria-pressed='true'], [aria-current='true'], [aria-current='page'])::after,
+.led-side:is([aria-pressed='true'], [aria-current='true'])::after {
+  inset: 3px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.key:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.key:disabled::after {
+  opacity: 0.6;
+}
+/* A key that can be on has a light: in its top left corner, or beside its word
+   on a low key (.led-side). On, the light is orange and the key stays down. */
+.led::before,
+.led-side::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--led-off);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+.led-side {
+  min-height: 36px;
+  padding: 0 13px 0 23px;
+}
+.led-side::before {
+  top: calc(50% - 2.5px);
+  left: 10px;
+}
+:is(.led, .led-side):is(.is-on, [aria-pressed='true'], [aria-current='true'], [aria-current='page'])::before {
+  background: var(--orange);
+  box-shadow: 0 0 7px var(--orange);
+}
+/* A dropdown: a grey key too, drawn in one piece since a select has no ::after. */
+select {
+  border: 2px solid var(--socket);
+  border-radius: 6px;
+  background-color: var(--key);
+  box-shadow: 0 1px 0 var(--shine);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+/* A quiet action inside a line of text. */
+.link-button {
+  padding: 0;
   border: none;
-  border-radius: 1px;
-  background: var(--ink);
+  background: none;
+  color: var(--ink);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--axis);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
-/* Pop-up menu: a thin outline with a chevron. */
+
+/* Base elements */
+/* Its small caret, drawn by two gradients so it follows the theme. */
 select {
   -webkit-appearance: none;
   appearance: none;
-  font: inherit;
-  font-size: 15px;
-  color: var(--ink);
-  background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  min-height: 38px;
+  max-width: 100%;
+  padding: 0 30px 0 12px;
+  font-family: inherit;
+  text-transform: inherit;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%),
+    linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 55%,
+    calc(100% - 12px) 55%;
+  background-size: 5px 5px;
   background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 8px 32px 8px 12px;
-  cursor: pointer;
-}
-select option,
-select optgroup {
-  background: var(--panel);
 }
 kbd {
-  background: var(--fill);
-  border: none;
-  border-radius: 4px;
   padding: 1px 6px;
+  border-radius: 3px;
+  background: #1c1c1d;
+  color: #f4f4f2;
+  font-family: inherit;
   font-size: 12px;
-  font-family: ui-monospace, monospace;
 }
 h2 {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
   margin: 2.5rem 0 1rem;
 }
 
-/* Shared: the practice cards, used by the Practice and Scales views. Each card
-   is a section under a 3px white rule (a thin line once folded), no box. */
+/* Shared: the practice cards, used by the Practice and Scales views. A hairline
+   on top and no fill, so each starts on the page's edge. */
 .exercises {
   display: flex;
   flex-direction: column;
 }
 .exercise {
-  border-top: var(--rule);
-  padding: 14px 0 2rem;
+  border-top: 1px solid var(--line);
+  padding: 16px 0 2rem;
   /* Land a jumped-to card just below the pinned chips (and the top bar). */
   scroll-margin-top: var(--practice-top);
   /* Skip rendering exercises that are off-screen until scrolled near — the tab
@@ -83,18 +182,9 @@ h2 {
   contain-intrinsic-size: auto 320px;
 }
 .exercise.collapsed {
-  border-top: 1px solid var(--line);
-  padding-bottom: 14px;
-}
-.exercise h2 {
-  margin: 0 0 0.75rem;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  padding-bottom: 16px;
 }
 .exercise-artist {
-  font-weight: 400;
   color: var(--muted);
 }
 /* The card header doubles as a collapse toggle. */
@@ -119,22 +209,23 @@ h2 {
 }
 .exercise.collapsed h2 {
   font-size: 17px;
+  font-weight: 500;
 }
 /* Time practised on this card, at the right of its header. */
 .exercise-log {
   margin-left: auto;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: 13px;
+  color: var(--muted);
   text-align: right;
 }
 .exercise-caret {
   flex-shrink: 0;
   width: 12px;
   font-size: 11px;
-  color: var(--faint);
+  color: var(--muted);
 }
 .exercise-toggle:hover .exercise-caret {
-  color: var(--accent);
+  color: var(--ink);
 }
 .exercise-note {
   margin: 0 0 1.25rem;
@@ -143,8 +234,7 @@ h2 {
   max-width: 60ch;
 }
 .exercise-note strong {
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--ink);
 }
 /* Overall practice time and streak, under the page title. */
 .practice-summary {
@@ -156,24 +246,16 @@ h2 {
   font-size: 14px;
   color: var(--muted);
 }
-/* Shown until this device has the owner key. */
-.practice-sync {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: var(--accent);
-  cursor: pointer;
-}
 
-/* Practice chips: one per card in a row that scrolls sideways, pinned under the
-   top bar (or the screen edge on phones); the card being read is lit amber. */
+/* Practice chips: one low key per card in a row that scrolls sideways, pinned
+   under the top bar (or the screen edge on phones); the card being read has its
+   light on. */
 :root {
   --practice-top: 128px;
 }
 .practice-chips {
   position: sticky;
-  top: 62px;
+  top: 64px;
   z-index: 5;
   display: flex;
   gap: 6px;
@@ -181,32 +263,15 @@ h2 {
   padding: 10px var(--main-pad-right) 12px var(--main-pad-left);
   overflow-x: auto;
   scrollbar-width: none;
-  background: var(--bg);
+  background: var(--grain) var(--page);
 }
 .practice-chips::-webkit-scrollbar {
   display: none;
 }
 .practice-chips button {
   flex-shrink: 0;
-  padding: 6px 11px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: none;
-  color: var(--ink);
   font-size: 13px;
-  font-weight: 600;
   white-space: nowrap;
-  cursor: pointer;
-}
-.practice-chips button[aria-current='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-@media (hover: hover) {
-  .practice-chips button:not([aria-current='true']):hover {
-    border-color: var(--ink);
-  }
 }
 /* Portrait phone: no top bar, so the chips pin to the screen's top edge. */
 @media (max-width: 600px) {
@@ -230,33 +295,20 @@ h2 {
   }
 }
 
-/* Shared: the play/stop button, used by PlayableTab, Scales and the Tuner. An
-   amber square (the one light on stage); white while playing. */
+/* Shared: the play/stop key, used by PlayableTab, Scales and the Tuner. Its
+   light is on while it plays. */
 .tab-play {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: none;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: scale 0.15s ease;
-}
-.tab-play:active {
-  scale: 0.96;
+  width: 84px;
+  height: 64px;
+  padding: 0 0 12px;
+  font-size: 14px;
 }
 .tab-play span {
-  font-size: 11px;
-}
-.tab-play.playing {
-  background: var(--ink);
-  color: var(--bg);
+  display: none;
 }
 
 /* Short viewport (phone landscape): tighten the cards and headings. */
@@ -271,6 +323,6 @@ h2 {
     font-size: 18px;
   }
   .tab-play {
-    min-height: 36px;
+    height: 52px;
   }
 }

@@ -1,5 +1,5 @@
 import type {CSSProperties} from 'react';
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {arpeggio, strum} from './audio';
 import {Exercises} from './components/Exercises';
 import {Scales} from './components/Scales';
@@ -10,6 +10,7 @@ import {MODES} from './modes';
 import {useAudioUnlock} from './hooks/useAudioUnlock';
 import {useKeyboardShortcuts} from './hooks/useKeyboardShortcuts';
 import {useModeRoute} from './hooks/useModeRoute';
+import {useOverScreen} from './hooks/useOverScreen';
 import {useSongs} from './hooks/useSongs';
 import styles from './App.module.css';
 
@@ -23,6 +24,8 @@ export default function App() {
     if (next !== 'exercises') setActiveExercise(null);
   });
   useAudioUnlock();
+  const dock = useRef<HTMLElement>(null);
+  const overScreen = useOverScreen(dock);
 
   useKeyboardShortcuts({
     onArrow: songs.step,
@@ -38,11 +41,13 @@ export default function App() {
   const current = MODES.find(item => item.key === mode)!;
   return (
     <main>
-      {/* Wide screens: the name and the sections as flat bold words, the current
-          one black on white, over a 3px white rule. Phones: the dock instead, and
-          each section but Songs opens on its name as a big title. */}
+      {/* Wide screens: the name and the sections as a row of keys, the current one
+          lit. Phones: the dock instead, and each section but Songs opens on its
+          name as a big title. */}
       <header className={styles.topbar}>
         <h1>
+          {/* Decoration: the four mounts in the EP/BC-1's corners. */}
+          <span className={styles.mounts} aria-hidden="true" />
           {/* The name takes you back to the top, like tapping an iOS title bar. */}
           <button className={styles.logo} onClick={() => window.scrollTo(0, 0)}>
             Chords
@@ -52,7 +57,7 @@ export default function App() {
           {MODES.map(item => (
             <button
               key={item.key}
-              className={item.key === mode ? styles.sectionActive : undefined}
+              className="key led"
               aria-current={item.key === mode ? 'page' : undefined}
               onClick={() => switchMode(item.key)}
             >
@@ -76,7 +81,8 @@ export default function App() {
       {/* Phone portrait: the sections move to a floating liquid glass dock, the
           one glass left in the app. Hidden (CSS) wherever the top bar shows them. */}
       <nav
-        className={styles.tabBar}
+        ref={dock}
+        className={`${styles.tabBar}${overScreen ? ' over-screen' : ''}`}
         aria-label="Sections"
         style={
           {

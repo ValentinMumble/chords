@@ -1,46 +1,28 @@
 .fleet {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 2rem;
 }
-/* Two big numbers side by side, no boxes. */
+/* Two red numbers side by side. */
 .summary {
   display: flex;
-  gap: 2.5rem;
+  gap: 1.5rem;
 }
-.stat {
-  display: flex;
-  flex-direction: column;
-}
-.statValue {
-  font-size: 48px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-.statLabel {
-  font-size: 13px;
-  color: var(--muted);
-}
-/* Each piece of gear under a 3px white rule, no box. */
+/* Each piece of gear under a hairline, no box. */
 .card {
-  border-top: var(--rule);
-  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
 }
 .head {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
   margin-bottom: 1rem;
 }
 .head h2 {
   margin: 0;
   font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font-weight: 300;
 }
 .photo {
   width: 84px;
@@ -51,18 +33,17 @@
 .title {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   align-items: flex-start;
 }
 .kind {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--accent);
+  font-size: 14px;
+  color: var(--muted);
 }
 .blurb {
   margin: 0 0 1.25rem;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ink-soft);
   max-width: 62ch;
 }
 .specs {
@@ -80,54 +61,51 @@
   font-size: 14px;
 }
 .spec dt {
-  color: var(--faint);
+  color: var(--muted);
   flex-shrink: 0;
 }
 .spec dd {
   margin: 0;
-  color: var(--ink);
   text-align: right;
 }
 .strings {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
+  padding: 10px 0 0;
   border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
+  font-size: 14px;
 }
 .stringsHead {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
-.stringsTitle {
-  font-size: 14px;
-  color: var(--faint);
+.stringsTitle,
+.stringsDate {
+  color: var(--muted);
 }
+/* A light in the status colour, then the words. */
 .badge {
-  font-size: 12px;
-  font-weight: 500;
-  padding: 3px 8px;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
-/* The theme status colours, with a faint wash of the same colour behind. */
+.badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
 .fresh {
   color: var(--good);
-  background: color-mix(in srgb, var(--good) 16%, transparent);
 }
 .aging {
   color: var(--close);
-  background: color-mix(in srgb, var(--close) 16%, transparent);
 }
 .overdue {
   color: var(--off);
-  background: color-mix(in srgb, var(--off) 16%, transparent);
-}
-.stringsDate {
-  font-size: 13px;
-  color: var(--faint);
 }

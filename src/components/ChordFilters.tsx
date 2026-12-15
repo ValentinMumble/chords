@@ -15,7 +15,8 @@ export function ChordFilters({filter, onFilterChange, shape, onShapeChange}: Cho
         {FILTER_TYPES.map(type => (
           <button
             key={type.key}
-            className={filter === type.key ? styles.active : undefined}
+            className="key led-side"
+            aria-pressed={filter === type.key}
             onClick={() => onFilterChange(type.key)}
           >
             {type.label}
@@ -27,7 +28,8 @@ export function ChordFilters({filter, onFilterChange, shape, onShapeChange}: Cho
         {SHAPE_FILTERS.map(entry => (
           <button
             key={entry.key}
-            className={shape === entry.key ? styles.active : undefined}
+            className="key led-side"
+            aria-pressed={shape === entry.key}
             onClick={() => onShapeChange(shape === entry.key ? 'any' : entry.key)}
           >
             {entry.label}

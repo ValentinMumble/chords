@@ -9,7 +9,7 @@ import {
   type ShapeFilter,
 } from '../chords';
 import {FOUR_FOUR, SONGS} from '../songs';
-import {GUITAR_SOUNDS, setGuitarSound, strum} from '../audio';
+import {GUITAR_SOUNDS, setGuitarSound, setOutputLevel, strum} from '../audio';
 import {usePersistedState} from './usePersistedState';
 import {useSongPlayback} from './useSongPlayback';
 
@@ -23,6 +23,7 @@ export function useSongs() {
   const [songIndex, setSongIndex] = usePersistedState('chords:song', 0);
   const [bpm, setBpm] = usePersistedState('chords:bpm', SONGS[0].version.bpm);
   const [sound, setSound] = usePersistedState<string>('chords:sound', GUITAR_SOUNDS[0].id);
+  const [level, setLevel] = usePersistedState('chords:level', 100);
 
   const song = SONGS[songIndex] ?? SONGS[0];
   const version = song.version;
@@ -40,6 +41,10 @@ export function useSongs() {
   useEffect(() => {
     setGuitarSound(activeSound.id);
   }, [activeSound.id]);
+  // The level knob sits on Songs but sets every section's sound.
+  useEffect(() => {
+    setOutputLevel(level);
+  }, [level]);
 
   const playback = useSongPlayback(version.bars, bpm, version.pattern, version.pick, meter.subdivision, setChordName);
   // The next chord in the song progression, shown beside the diagram whether or
@@ -117,6 +122,8 @@ export function useSongs() {
     setBpm,
     activeSound,
     setSound,
+    level,
+    setLevel,
     playback,
     nextChordName,
     diagramRef,

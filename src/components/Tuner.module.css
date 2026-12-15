@@ -1,12 +1,16 @@
-/* No box: a 3px white rule on top, like every section. */
 .card {
   max-width: 640px;
   margin: 0 auto;
-  border-top: var(--rule);
-  padding: 1.25rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+/* The black screen: the note, the cents meter and what to do. */
+.display {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  padding: 20px 24px 18px;
 }
 
 /* Target string on the left, what the mic hears on the right. */
@@ -21,10 +25,11 @@
   flex-direction: column;
 }
 .letter {
-  font-size: 96px;
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  margin-left: -0.05em;
+  font-size: 116px;
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
   transition: color 0.2s ease;
 }
 .noteSub {
@@ -36,23 +41,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  gap: 10px;
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
-}
-.hz {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--muted);
 }
 
 /* The cents meter: ticks every 10 cents, a green in-tune zone, a sliding needle. */
 .meter {
   position: relative;
   height: 64px;
-  border-radius: var(--radius);
-  background: var(--panel);
+  border-bottom: 1px solid var(--axis);
   overflow: hidden;
 }
 .zone {
@@ -61,14 +61,14 @@
   bottom: 0;
   left: 45%;
   width: 10%;
-  background: rgba(52, 199, 89, 0.18);
+  background: color-mix(in srgb, var(--good) 22%, transparent);
 }
 .tick {
   position: absolute;
   bottom: 0;
   width: 1px;
   height: 12px;
-  background: var(--line);
+  background: var(--axis);
   transform: translateX(-50%);
 }
 .tick.major {
@@ -78,9 +78,8 @@
 .needle {
   position: absolute;
   top: 8px;
-  bottom: 8px;
-  width: 4px;
-  border-radius: 0;
+  bottom: 0;
+  width: 3px;
   transform: translateX(-50%);
   transition:
     left 0.12s linear,
@@ -90,7 +89,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: -8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -100,7 +99,6 @@
   min-height: 1.5em;
   text-align: center;
   font-size: 17px;
-  font-weight: 800;
 }
 
 /* Colour by how close the string is (theme status colours). */
@@ -108,7 +106,7 @@
   color: var(--muted);
 }
 .needle.idle {
-  background: var(--faint);
+  background: var(--axis);
 }
 .good {
   color: var(--good);
@@ -129,43 +127,31 @@
   background: var(--off);
 }
 
-/* The six strings: tap to lock one and hear its reference note. */
+/* The six strings: tap to lock one (its light comes on) and hear its reference note. */
 .strings {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 .string {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  padding: 16px 0 10px;
+}
+/* The string it follows by itself: its light is a ring. */
+.string.current::before {
   background: none;
-  color: var(--ink);
-  cursor: pointer;
-  transition: scale 0.15s ease;
-}
-.string:active {
-  scale: 0.95;
-}
-.string.current {
-  border-color: var(--accent);
-}
-.string.locked {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  box-shadow: inset 0 0 0 1.5px var(--orange);
 }
 .stringEn {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 24px;
+  font-weight: 300;
   line-height: 1.2;
 }
 .stringFr {
-  font-size: 11px;
-  opacity: 0.7;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .controls {
@@ -195,22 +181,28 @@
 /* Phone landscape (~370px tall): tighter so the whole tuner fits on screen. */
 @media (max-height: 500px) {
   .card {
-    padding: 0.75rem 0 0;
     gap: 0.6rem;
   }
+  .display {
+    gap: 0.5rem;
+    padding: 12px 18px 8px;
+  }
   .letter {
-    font-size: 52px;
+    font-size: 56px;
   }
   .noteSub {
     margin-top: 2px;
   }
   .meter {
-    height: 44px;
+    height: 40px;
   }
   .scaleLabels {
-    margin-top: -4px;
+    margin-top: -2px;
   }
   .string {
-    padding: 4px 0;
+    padding: 8px 0 3px;
+  }
+  .stringEn {
+    font-size: 20px;
   }
 }

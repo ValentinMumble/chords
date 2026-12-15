@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/jura": "^5.3.1",
     "@upstash/redis": "^1.41.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

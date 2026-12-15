@@ -1,3 +1,4 @@
+/* The bars as a step sequencer: one key per chord, the playing one lit. */
 .progression {
   display: flex;
   flex-direction: column;
@@ -14,66 +15,44 @@
   align-items: center;
   gap: 12px;
   min-height: 22px;
-  font-size: 12px;
-}
-.loopHint {
-  color: var(--faint);
+  font-size: 13px;
+  color: var(--muted);
 }
 .loopInfo {
-  color: var(--accent);
-}
-.loopClear {
-  border: 1px solid var(--line);
-  background: none;
-  color: var(--accent);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 3px 12px;
-  border-radius: var(--radius);
-  cursor: pointer;
+  color: var(--ink);
 }
 .barChip {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  gap: 2px;
   min-width: 54px;
-  padding: 6px 0;
+  padding: 14px 0 8px;
   text-align: center;
-  font-size: 14px;
-  font-weight: 700;
-  font-family: inherit;
-  color: var(--ink);
-  background: none;
-  cursor: pointer;
+  font-size: 17px;
+  line-height: 1.2;
   touch-action: none;
-  transition: background 0.15s;
 }
-.barChip.inLoop {
-  background: var(--accent-soft);
-  color: var(--accent);
+/* In the practice loop: the keys stay down, their lights off until played. */
+.barChip.inLoop::after {
+  inset: 3px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
-.barChip.current {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.barChip.next {
-  border-style: dashed;
-  border-color: var(--accent);
-  color: var(--ink);
+/* The coming chord: its light is a ring. */
+.barChip.next::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--orange);
 }
 .loopMarker {
   position: absolute;
   top: -3px;
   bottom: -3px;
+  z-index: 1;
   width: 6px;
-  background: var(--ink);
-  border-radius: 0;
+  background: var(--orange);
+  border-radius: 2px;
   cursor: ew-resize;
   touch-action: none;
 }
@@ -91,10 +70,8 @@
 }
 .tick {
   width: 7px;
-  height: 4px;
-  border-radius: 2px;
+  height: 2px;
   background: currentColor;
-  opacity: 0.45;
 }
 .tick.half {
   width: 3px;

@@ -1,9 +1,10 @@
 import {createRoot} from 'react-dom/client';
-import App from './App';
-import {startPracticeSync} from './practiceLog';
-import '@fontsource-variable/inter-tight';
+// The shared styles first, so a component's own can adjust them.
+import '@fontsource-variable/jura';
 import './theme.css';
 import './style.css';
+import App from './App';
+import {startPracticeSync} from './practiceLog';
 
 // Which side the Dynamic Island (or notch) is on in landscape. iOS reports the
 // same safe-area inset on both sides, so theme.css keeps it only on that side.
