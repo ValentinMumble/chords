@@ -5,6 +5,9 @@
   gap: 8px;
 }
 .label {
+  font-family: var(--print);
+  font-weight: 400;
+  text-transform: uppercase;
   font-size: 12px;
 }
 /* One step per slot: a black window with a red light in it, its count printed under. */
@@ -53,6 +56,7 @@
   text-shadow: 0 0 6px #ff2f22;
 }
 .beat {
+  font-family: var(--print);
   font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;

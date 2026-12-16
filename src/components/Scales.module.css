@@ -11,6 +11,9 @@
   gap: 8px;
 }
 .label {
+  font-family: var(--print);
+  font-weight: 400;
+  text-transform: uppercase;
   font-size: 12px;
 }
 .rootGrid {
@@ -26,11 +29,13 @@
 }
 .select {
   min-height: 46px;
+  text-transform: lowercase;
 }
 .title {
   margin: 0 0 10px;
   font-size: 28px;
   font-weight: 300;
+  text-transform: lowercase;
   letter-spacing: -0.01em;
   line-height: 1.15;
 }

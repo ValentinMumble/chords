@@ -7,7 +7,9 @@
 .sectionLabel {
   margin: 0 0 8px;
   font-size: 12px;
-  font-weight: 500;
+  font-family: var(--print);
+  font-weight: 400;
+  text-transform: uppercase;
 }
 .grid {
   display: flex;

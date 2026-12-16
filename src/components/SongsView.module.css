@@ -76,6 +76,9 @@
   color: var(--muted);
 }
 .label {
+  font-family: var(--print);
+  font-weight: 400;
+  text-transform: uppercase;
   display: flex;
   justify-content: space-between;
   margin: 0 0 8px;

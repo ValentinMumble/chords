@@ -7,9 +7,14 @@
 /* Names keep their capitals: a chord (A is not a), a note, a song, an artist, a
    piece of gear, and any text that holds some. Drawings too: they are all names. */
 .as-written,
+.key.as-written,
 svg,
 input {
   text-transform: none;
+}
+/* The figures on a drawing are printed on it. */
+svg {
+  font-family: var(--print);
 }
 
 /* The screen: black in both modes (its colours are in theme.css), glass let into
@@ -34,8 +39,9 @@ input {
   background: var(--socket);
   box-shadow: 0 1px 0 var(--shine);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: lowercase;
   cursor: pointer;
 }
 .key::after {
@@ -58,8 +64,8 @@ input {
   color: #f4f4f2;
 }
 .key-blue {
-  --cap-hi: #21468a;
-  --cap: #10285a;
+  --cap-hi: #2a55b4;
+  --cap: #142f6c;
   --gloss: 0.25;
   --led-off: #0a1a3d;
   color: #ffffff;
@@ -112,8 +118,8 @@ select {
   background-color: var(--key);
   box-shadow: 0 1px 0 var(--shine);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
   cursor: pointer;
 }
 /* A quiet action inside a line of text. */
@@ -158,9 +164,11 @@ kbd {
   font-size: 12px;
 }
 h2 {
-  font-size: 22px;
-  font-weight: 400;
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
   line-height: 1.2;
+  text-transform: lowercase;
   margin: 2.5rem 0 1rem;
 }
 
@@ -209,7 +217,8 @@ h2 {
 }
 .exercise.collapsed h2 {
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 /* Time practised on this card, at the right of its header. */
 .exercise-log {
@@ -270,7 +279,7 @@ h2 {
 }
 .practice-chips button {
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
 }
 /* Portrait phone: no top bar, so the chips pin to the screen's top edge. */

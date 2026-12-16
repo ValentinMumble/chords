@@ -7,8 +7,10 @@
    Imported first, so every other rule can build on it. */
 :root {
   color-scheme: light;
-  /* Squared and even, like the device's own lettering; shipped with the app. */
-  --font: 'Jura Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* Printed on the machine, for labels and the drawings' small figures: squared
+     and even, like its own lettering; shipped with the app. */
+  --print: 'Saira Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   /* The case, and a sunken part of it. */
   --page: #a3a3a1;
   --sunk: #929290;
@@ -67,20 +69,20 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #141415;
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.18'/%3E%3C/svg%3E");
-    --sunk: #0e0e0f;
-    --shine: rgba(255, 255, 255, 0.16);
-    --dish-dark: #0b0b0c;
-    --dish-light: #29292b;
-    --socket: #050505;
-    --key-hi: #4b4b4e;
-    --key: #37373a;
-    --led-off: #5a5a5d;
+    --page: #0e0e0f;
+    --grain: none;
+    --sunk: #080809;
+    --shine: rgba(255, 255, 255, 0.13);
+    --dish-dark: #060607;
+    --dish-light: #2b2b2e;
+    --socket: #000000;
+    --key-hi: #3e3e42;
+    --key: #2b2b2e;
+    --led-off: #66666b;
     --ink: #f3f3f0;
     --ink-soft: #dcdcd9;
-    --muted: #a8a9ab;
-    --line: #303033;
+    --muted: #a6a7a9;
+    --line: #2f2f32;
     --axis: #4a4a4e;
     --focus: #2f7dff;
     --good: #1fc47a;
@@ -136,17 +138,17 @@ html {
   -webkit-text-size-adjust: 100%;
   background: var(--grain) var(--page);
 }
-/* All capitals on the case, as printed there (labels stay in sentence case in the
-   code, for screen readers and copies), except names: see .as-written in
-   style.css. The larger the type, the thinner: 300 from 20px, 500 under that. */
+/* Titles and keys in lowercase (they stay in sentence case in the code, for screen
+   readers and copies), except names: see .as-written in style.css. Capitals are
+   only for the labels printed over a reading or a control (--print). The larger the
+   type, the thinner: 300 from 20px, 400 under that. */
 body {
   margin: 0;
   color: var(--ink);
   font-family: var(--font);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.45;
-  text-transform: uppercase;
   -webkit-tap-highlight-color: transparent;
 }
 button {
@@ -158,7 +160,7 @@ button {
 }
 strong,
 b {
-  font-weight: 700;
+  font-weight: 500;
 }
 :focus-visible {
   outline: 2px solid var(--focus);
@@ -175,6 +177,7 @@ h1 {
   font-weight: 300;
   letter-spacing: -0.01em;
   line-height: 1.1;
+  text-transform: lowercase;
   margin: 0;
 }
 /* Short viewport (phone landscape): smaller title. */

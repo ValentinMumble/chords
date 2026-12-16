@@ -11,6 +11,7 @@
   gap: 18px;
 }
 .under {
+  font-family: var(--print);
   font-size: 12px;
   line-height: 20px;
 }

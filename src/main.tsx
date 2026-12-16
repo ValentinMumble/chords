@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 // The shared styles first, so a component's own can adjust them.
-import '@fontsource-variable/jura';
+import '@fontsource-variable/saira';
 import './theme.css';
 import './style.css';
 import App from './App';

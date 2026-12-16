@@ -1,4 +1,7 @@
 .lamps {
+  font-family: var(--print);
+  font-weight: 400;
+  text-transform: uppercase;
   display: inline-flex;
   gap: 14px;
 }

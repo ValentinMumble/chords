@@ -86,6 +86,7 @@
     background 0.2s ease;
 }
 .scaleLabels {
+  font-family: var(--print);
   display: flex;
   justify-content: space-between;
   margin-top: -8px;
