@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {dayKey, entriesOf, formatDuration, mergeDays, stats, streak, withEntries} from './practiceLog';
+import {dayKey, describeSync, entriesOf, formatDuration, mergeDays, stats, streak, withEntries} from './practiceLog';
 
 const NOV_4 = new Date(2026, 10, 4, 21, 30);
 
@@ -69,5 +69,27 @@ describe('withEntries and entriesOf', () => {
     const log = {scales: {'2026-12-10': 60, '2026-12-11': 20}, legato: {'2026-12-11': 5}};
     expect(entriesOf(log)).toHaveLength(3);
     expect(withEntries({}, entriesOf(log))).toEqual(log);
+  });
+});
+
+describe('describeSync', () => {
+  const now = new Date(2026, 11, 16, 18, 0);
+  const at = new Date(2026, 11, 16, 15, 52).getTime();
+  const status = {busy: false, at, unsent: 0};
+
+  it('says when it last synced', () => {
+    expect(describeSync({...status, state: 'synced'}, now)).toBe('Synced at 15:52');
+    expect(describeSync({...status, state: 'synced'}, new Date(2026, 11, 17))).toBe('Synced on 16 Dec at 15:52');
+  });
+  it('says why it is not syncing, and what is still to send', () => {
+    expect(describeSync({...status, state: 'off'}, now)).toBe('Not syncing: kept on this device only');
+    expect(describeSync({...status, state: 'refused'}, now)).toBe('Not syncing: the key was refused');
+    expect(describeSync({...status, state: 'offline', unsent: 720}, now)).toBe(
+      'Not syncing: no connection · 12 min not sent yet · last synced at 15:52',
+    );
+  });
+  it('keeps the last result on screen while a new sync runs', () => {
+    expect(describeSync({...status, state: 'synced', busy: true}, now)).toBe('Synced at 15:52');
+    expect(describeSync({...status, state: 'failed', busy: true}, now)).toBe('Syncing...');
   });
 });

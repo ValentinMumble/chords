@@ -1,16 +1,9 @@
 import {Fragment, useEffect, useRef, useState, type ReactNode} from 'react';
 import {PlayableTab} from './PlayableTab';
+import {SyncLine} from './SyncLine';
 import {usePersistedState} from '../hooks/usePersistedState';
 import {PRACTICE} from '../data/practice';
-import {
-  formatDuration,
-  hasOwnerKey,
-  mergeDays,
-  setOwnerKey,
-  stats,
-  usePracticeLog,
-  type PracticeStats,
-} from '../practiceLog';
+import {formatDuration, mergeDays, stats, usePracticeLog, type PracticeStats} from '../practiceLog';
 
 // "Today 12 min · 3-day streak · 2 h 05 in all", leaving out what's empty.
 function describe({today, total, streak}: PracticeStats): string {
@@ -177,22 +170,8 @@ export function Exercises({
   return (
     <div className="practice">
       <div className="exercises">
-        {(overall || !hasOwnerKey()) && (
-          <p className="practice-summary">
-            {overall}
-            {!hasOwnerKey() && (
-              <button
-                className="link-button"
-                onClick={() => {
-                  const key = window.prompt('Paste the owner key to share this log with your other devices');
-                  if (key?.trim()) setOwnerKey(key);
-                }}
-              >
-                Sync with your other devices
-              </button>
-            )}
-          </p>
-        )}
+        {overall && <p className="practice-summary">{overall}</p>}
+        <SyncLine />
         {/* One chip per card, pinned while scrolling: tap to jump there; the card
             being read is lit. */}
         <nav className="practice-chips" aria-label="Jump to exercise" ref={chipRow}>

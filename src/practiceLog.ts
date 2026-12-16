@@ -17,6 +17,8 @@ const STORAGE_KEY = 'practice:log';
 const PENDING_KEY = 'practice:pending';
 // Set once this device's earlier, local-only history was queued for the server.
 const UPLOADED_KEY = 'practice:uploaded';
+// When the server last took and gave the log, in milliseconds.
+const SYNCED_KEY = 'practice:synced-at';
 const OWNER_KEY = 'owner-key';
 const API = '/api/practice';
 const CHANGE_EVENT = 'practice-log-change';
@@ -99,6 +101,48 @@ export function hasOwnerKey(): boolean {
   }
 }
 
+// How the last try to sync ended, and whether one is running now.
+export type SyncState = 'off' | 'refused' | 'waiting' | 'synced' | 'offline' | 'failed';
+let lastSync: 'refused' | 'synced' | 'offline' | 'failed' | null = null;
+let busy = false;
+
+function setSync(state: typeof lastSync, running: boolean): void {
+  lastSync = state;
+  busy = running;
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+export interface SyncStatus {
+  state: SyncState;
+  busy: boolean;
+  // When this device last synced (milliseconds), or null.
+  at: number | null;
+  // Seconds played here that the server does not have yet.
+  unsent: number;
+}
+
+function readSync(): SyncStatus {
+  const state = hasOwnerKey() ? (lastSync ?? 'waiting') : 'refused' === lastSync ? 'refused' : 'off';
+  const unsent = readJson<PracticeEntry[]>(PENDING_KEY, []).reduce((sum, entry) => sum + entry.seconds, 0);
+  return {state, busy, at: readJson<number | null>(SYNCED_KEY, null), unsent};
+}
+
+// The sync in plain words: "Synced at 15:52", "No connection. 12 min not sent yet".
+export function describeSync({state, busy: running, at, unsent}: SyncStatus, now = new Date()): string {
+  if ('off' === state) return 'Not syncing: kept on this device only';
+  if ('refused' === state) return 'Not syncing: the key was refused';
+  if ('waiting' === state || (running && 'synced' !== state)) return 'Syncing...';
+  const date = null === at ? null : new Date(at);
+  const time = date?.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
+  const day = date?.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+  const when = date && (dayKey(date) === dayKey(now) ? `at ${time}` : `on ${day} at ${time}`);
+  if ('synced' === state) return when ? `Synced ${when}` : 'Synced';
+  const problem = 'offline' === state ? 'Not syncing: no connection' : 'Not syncing: server error';
+  return [problem, unsent > 0 && `${formatDuration(unsent)} not sent yet`, when && `last synced ${when}`]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 // Keeps the owner's key on this device (null forgets it) and syncs with it.
 export function setOwnerKey(key: string | null): void {
   try {
@@ -107,7 +151,7 @@ export function setOwnerKey(key: string | null): void {
   } catch {
     // storage unavailable: the log stays on this device
   }
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+  setSync(null, false);
   if (key) void syncPractice();
 }
 
@@ -130,6 +174,7 @@ let again = false;
 // try (after the next practice, on opening, on coming back online or to the
 // front). The send uses keepalive, so it finishes even if the page is closing.
 export function syncPractice(): Promise<void> {
+  if (!hasOwnerKey()) return Promise.resolve();
   if (syncing) {
     again = true;
     return syncing;
@@ -138,7 +183,8 @@ export function syncPractice(): Promise<void> {
     try {
       do {
         again = false;
-        await syncOnce();
+        setSync(lastSync, true);
+        setSync(await syncOnce(), false);
       } while (again);
     } finally {
       syncing = null;
@@ -147,10 +193,16 @@ export function syncPractice(): Promise<void> {
   return syncing;
 }
 
-async function syncOnce(): Promise<void> {
+// A key the server refuses is forgotten, so the app asks for it again.
+function refuseKey(): 'refused' {
+  localStorage.removeItem(OWNER_KEY);
+  return 'refused';
+}
+
+async function syncOnce(): Promise<typeof lastSync> {
   try {
     const key = localStorage.getItem(OWNER_KEY);
-    if (!key) return;
+    if (!key) return lastSync;
     const headers = {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'};
     if (!localStorage.getItem(UPLOADED_KEY)) {
       // First sync on this device: its local-only history goes up once. The
@@ -166,20 +218,22 @@ async function syncOnce(): Promise<void> {
         body: JSON.stringify({entries: sent}),
         keepalive: true,
       });
-      // A wrong key is forgotten, so the Sync button shows again.
-      if (401 === response.status) return setOwnerKey(null);
-      if (!response.ok) return;
+      if (401 === response.status) return refuseKey();
+      if (!response.ok) return 'failed';
       // Entries queued while this one was on its way stay queued.
       writeJson(PENDING_KEY, readJson<PracticeEntry[]>(PENDING_KEY, []).slice(sent.length));
     }
-    if ('hidden' === document.visibilityState) return;
-    const response = await fetch(API, {headers, cache: 'no-store'});
-    if (401 === response.status) return setOwnerKey(null);
-    if (!response.ok) return;
+    if ('hidden' === document.visibilityState) return lastSync;
+    const response = await fetch(API, {headers, cache: 'no-store', signal: AbortSignal.timeout(15000)});
+    if (401 === response.status) return refuseKey();
+    if (!response.ok) return 'failed';
     const {log} = (await response.json()) as {log: PracticeLog};
     saveLog(withEntries(log, readJson<PracticeEntry[]>(PENDING_KEY, [])));
-  } catch {
-    // offline: the queue waits
+    writeJson(SYNCED_KEY, Date.now());
+    return 'synced';
+  } catch (error) {
+    // The queue waits. A page where the log should be means the server is the problem.
+    return error instanceof SyntaxError ? 'failed' : 'offline';
   }
 }
 
@@ -245,4 +299,20 @@ export function usePracticeLog(): PracticeLog {
     };
   }, []);
   return log;
+}
+
+// Whether the log is syncing, kept fresh the same way.
+export function useSyncStatus(): SyncStatus {
+  const [status, setStatus] = useState(readSync);
+  useEffect(() => {
+    const refresh = () => setStatus(readSync());
+    refresh();
+    window.addEventListener(CHANGE_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(CHANGE_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
+  return status;
 }

@@ -1,0 +1,47 @@
+.sync {
+  --lamp: var(--led-off);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 36px;
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+.sync[data-state='synced'] {
+  --lamp: #1fc47a;
+}
+.sync:is([data-state='off'], [data-state='refused'], [data-state='offline'], [data-state='failed']) {
+  --lamp: #ff2f22;
+}
+.text {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.lamp {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 6px var(--lamp);
+}
+.sync[data-busy] .lamp {
+  animation: sync-blink 0.7s steps(2, jump-none) infinite alternate;
+}
+@keyframes sync-blink {
+  to {
+    opacity: 0.25;
+  }
+}
+.action {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync[data-busy] .lamp {
+    animation: none;
+  }
+}
