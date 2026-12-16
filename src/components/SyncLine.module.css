@@ -9,7 +9,7 @@
   font-size: 13px;
 }
 .sync[data-state='synced'] {
-  --lamp: #1fc47a;
+  --lamp: var(--good-on-dark);
 }
 .sync:is([data-state='off'], [data-state='refused'], [data-state='offline'], [data-state='failed']) {
   --lamp: var(--digit);

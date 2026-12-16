@@ -38,6 +38,13 @@
   --window: #000000;
   --window-edge: 0 1px 0 var(--shine), 0 0 0 1px rgba(255, 255, 255, 0.09);
   --focus: #1746a8;
+  /* Good, close and off on a dark ground, then the blue key's lit and shaded sides: shared with the other apps, set on
+     Usage (see index.html). */
+  --good-on-dark: #1fc47a;
+  --careful-on-dark: #f5a300;
+  --bad-on-dark: #ff6a3d;
+  --blue-hi: #2a55b4;
+  --blue: color-mix(in srgb, var(--blue-hi), #000000 40%);
   /* Status colours, always beside a word. */
   --good: #004320;
   --close: #4e3200;
@@ -92,9 +99,9 @@
     --line: #2f2f32;
     --axis: #4a4a4e;
     --focus: #2f7dff;
-    --good: #1fc47a;
-    --close: #f5a300;
-    --off: #ff6a3d;
+    --good: var(--good-on-dark);
+    --close: var(--careful-on-dark);
+    --off: var(--bad-on-dark);
     --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
     --dock-edge:
       inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
@@ -117,9 +124,9 @@
   --axis: #4a4a4e;
   /* The column being played on a tab: opaque, since the digits' masks use it too. */
   --band: #343437;
-  --good: #1fc47a;
-  --close: #f5a300;
-  --off: #ff6a3d;
+  --good: var(--good-on-dark);
+  --close: var(--careful-on-dark);
+  --off: var(--bad-on-dark);
   --dock: color-mix(in srgb, var(--page) 30%, transparent);
   --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
   --dock-edge:

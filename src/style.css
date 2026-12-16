@@ -64,10 +64,10 @@ svg {
   color: #f4f4f2;
 }
 .key-blue {
-  --cap-hi: #2a55b4;
-  --cap: #142f6c;
+  --cap-hi: var(--blue-hi);
+  --cap: var(--blue);
   --gloss: 0.25;
-  --led-off: #0a1a3d;
+  --led-off: color-mix(in srgb, var(--blue-hi), #000000 68%);
   color: #ffffff;
 }
 .key:active:not(:disabled)::after,
