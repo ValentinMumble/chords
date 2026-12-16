@@ -1,5 +1,6 @@
 import {createHash, timingSafeEqual} from 'node:crypto';
 import {Redis} from '@upstash/redis';
+import {countTraffic} from './_lib/traffic.js';
 
 /**
  * The practice log, kept in the shared Redis so every device adds to the same one. One hash: field
@@ -28,6 +29,7 @@ const redis = () => {
   const url = process.env.KV_REST_API_URL;
   const token = process.env.KV_REST_API_TOKEN;
   if (!url || !token) throw new Error('The server is missing KV_REST_API_URL or KV_REST_API_TOKEN');
+  countTraffic('chords', url, token);
   return new Redis({url, token});
 };
 
