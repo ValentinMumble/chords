@@ -28,12 +28,12 @@
 }
 @keyframes lamp {
   0% {
-    background: #ff3a14;
-    box-shadow: 0 0 7px #ff3a14;
+    background: var(--digit);
+    box-shadow: 0 0 7px var(--digit);
   }
   12% {
-    background: #ff3a14;
-    box-shadow: 0 0 7px #ff3a14;
+    background: var(--digit);
+    box-shadow: 0 0 7px var(--digit);
   }
   20%,
   100% {

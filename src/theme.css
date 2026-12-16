@@ -32,6 +32,11 @@
   --axis: #747472;
   /* What is on: a key's light, the playhead. Never a title, a link or a decoration. */
   --orange: #ff4b12;
+  /* What is lit in red: a number in its window, a level, a lamp. */
+  --digit: #ff2217;
+  /* The window cut in the case for it: true black, with a thin rim, or the dark case would swallow it. */
+  --window: #000000;
+  --window-edge: 0 1px 0 var(--shine), 0 0 0 1px rgba(255, 255, 255, 0.09);
   --focus: #1746a8;
   /* Status colours, always beside a word. */
   --good: #004320;
@@ -69,18 +74,20 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #0e0e0f;
+    /* The page, the keys, the lines, the text, orange and the red digits are shared with Tillroll, HK and Flightdown and
+       can be changed on Usage (see index.html): a shade that goes with one of them is mixed from it. */
+    --page: #0b0b0c;
     --grain: none;
-    --sunk: #080809;
+    --sunk: color-mix(in srgb, var(--page), #000000 30%);
     --shine: rgba(255, 255, 255, 0.13);
     --dish-dark: #060607;
-    --dish-light: #2b2b2e;
+    --dish-light: var(--key);
     --socket: #000000;
-    --key-hi: #3e3e42;
+    --key-hi: color-mix(in srgb, var(--key), #ffffff 9%);
     --key: #2b2b2e;
     --led-off: #66666b;
     --ink: #f3f3f0;
-    --ink-soft: #dcdcd9;
+    --ink-soft: color-mix(in srgb, var(--ink), var(--page) 10%);
     --muted: #a6a7a9;
     --line: #2f2f32;
     --axis: #4a4a4e;

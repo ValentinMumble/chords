@@ -12,7 +12,7 @@
   --lamp: #1fc47a;
 }
 .sync:is([data-state='off'], [data-state='refused'], [data-state='offline'], [data-state='failed']) {
-  --lamp: #ff2f22;
+  --lamp: var(--digit);
 }
 .text {
   display: flex;

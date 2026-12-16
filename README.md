@@ -55,7 +55,7 @@ Built with Vite, React, and TypeScript.
 **Everywhere**
 
 - Real guitar sound via [soundfont-player](https://github.com/danigb/soundfont-player) with 8 sounds (steel and nylon acoustic, clean, jazz, muted, overdriven and distorted electric, harmonics) and a Web Audio fallback while samples load
-- Looks like a Teenage Engineering machine (after the EP/BC-1): a cast grey case, square keys with lights, knobs, red digits and a black screen for diagrams, tabs, the scale board and the tuner; light and dark; phones get a liquid glass dock (the only glass); built for iPhone in portrait and landscape, with a home screen icon
+- Looks like a Teenage Engineering machine (after the EP/BC-1): a cast grey case, square keys with lights, knobs, red digits and a black screen for diagrams, tabs, the scale board and the tuner; light and dark (its main dark colours come from the author's Usage page, shared with Tillroll, HK and Flightdown (the script in `index.html`, remove it to keep your own)); phones get a liquid glass dock (the only glass); built for iPhone in portrait and landscape, with a home screen icon
 - Keyboard shortcuts: `←` / `→` to change chord (or jump bars while a song plays), `space` to play or pause, `s` to strum, `a` for an arpeggio
 - Choices are saved in the browser (chord, song, tempo, sound, folded cards, scale), so they survive a reload
 - Opens at once and works offline once visited: the app and every guitar sound played once are kept by a service worker (`sw/sw.js`); a new deploy installs in the background and the app reloads into it
