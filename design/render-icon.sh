@@ -1,0 +1,13 @@
+#!/bin/sh
+# Renders design/app-icon.svg to public/apple-touch-icon.png (180px, the iPhone's and the browser tab's icon) with
+# headless Chrome (macOS). Run it after changing the SVG.
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+work=$(mktemp -d)
+printf '<html><body style="margin:0"><img src="file://%s/app-icon.svg" width="180" height="180"></body></html>' \
+  "$here" >"$work/icon.html"
+"$chrome" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --user-data-dir="$work/profile" \
+  --window-size=180,180 --screenshot="$work/icon.png" "file://$work/icon.html" 2>/dev/null
+mv "$work/icon.png" "$here/../public/apple-touch-icon.png"
+rm -r "$work"

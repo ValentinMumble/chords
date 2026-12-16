@@ -70,6 +70,8 @@ npm run build   # type-check + production build to dist/
 npm test        # vitest (pure logic: chord names, note math, tab helpers, practice log, checks on every tab)
 ```
 
+The app icon is drawn in `design/app-icon.svg`; `sh design/render-icon.sh` renders it to `public/`.
+
 ## Deployment
 
 Deployed on Vercel (framework preset: Vite). Pushes to `main` auto-deploy via the Vercel git integration.
