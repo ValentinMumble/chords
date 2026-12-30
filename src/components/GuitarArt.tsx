@@ -1,4 +1,4 @@
-import type {GuitarType} from '../data/fleet';
+import type {StrungType} from '../gear';
 import styles from './GuitarArt.module.css';
 
 const NECK = '#c8a877';
@@ -9,7 +9,7 @@ const STRING = 'rgba(40, 40, 40, 0.42)';
 
 // A small stylised silhouette coloured to the instrument's finish — not a photo,
 // but a recognisable thumbnail for each card (the fallback when there's no image).
-export function GuitarArt({type, color}: {type: GuitarType; color: string}) {
+export function GuitarArt({type, color = '#8f9092'}: {type: StrungType | 'amp'; color?: string}) {
   if (type === 'amp') {
     return (
       <svg className={styles.art} viewBox="0 0 100 172" role="img" aria-label="Amp illustration">

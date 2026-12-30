@@ -1,5 +1,5 @@
-// Keeps Chords on this device, so it opens at once and plays with no network: the page and every built file, the gear
-// pictures, and the guitar samples, which come from the soundfont CDN the first time each sound plays.
+// Keeps Chords on this device, so it opens at once and plays with no network: the page and every built file, and the
+// guitar samples, which come from the soundfont CDN the first time each sound plays.
 //
 // The build writes this file into dist/sw.js with its own id and the list of its files (see vite.config.ts), so each
 // deploy is a new service worker: the browser installs it in the background, it keeps the new page and files (those
@@ -12,6 +12,8 @@ const FILES = [
 ];
 const CACHE = `chords-${BUILD}`;
 const SAMPLES = 'chords-samples';
+/** The owner's gear photos, which the page itself keeps and drops (src/gear.ts). */
+const GEAR = 'chords-gear';
 const SAMPLES_HOST = 'gleitz.github.io';
 const PAGE = '/';
 
@@ -43,7 +45,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     (async () => {
-      for (const name of await caches.keys()) if (name !== CACHE && name !== SAMPLES) await caches.delete(name);
+      for (const name of await caches.keys()) if (![CACHE, SAMPLES, GEAR].includes(name)) await caches.delete(name);
       await self.clients.claim();
     })(),
   );
@@ -64,7 +66,7 @@ async function keptFirst(cacheName, request, key = request) {
   return response;
 }
 
-/** Other files of the app (the icon, the gear pictures): the kept copy for speed, refreshed in the background. */
+/** Other files of the app (the icon): the kept copy for speed, refreshed in the background. */
 async function keptAndRefreshed(event, request) {
   const cache = await caches.open(CACHE);
   const kept = await cache.match(request);
@@ -85,7 +87,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(keptFirst(SAMPLES, request));
     return;
   }
-  // The practice log (/api/practice) is always the server's own answer.
+  // The practice log and the gear (/api/) are always the server's own answer.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   if ('navigate' === request.mode && !/\.\w+$/.test(url.pathname)) event.respondWith(openPage(request));
   else if (url.pathname.startsWith('/assets/')) event.respondWith(keptFirst(CACHE, request, url.pathname));

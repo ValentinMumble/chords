@@ -1,4 +1,8 @@
-import {FLEET, isStrung, type GuitarType, type StrungType} from '../data/fleet';
+import {useState} from 'react';
+import {isStrung, useGear, type Piece, type StrungType} from '../gear';
+import {dayKey} from '../practiceLog';
+import {GearForm} from './GearForm';
+import {GearPhoto} from './GearPhoto';
 import {GuitarArt} from './GuitarArt';
 import {padded, Readout} from './Readout';
 import styles from './Fleet.module.css';
@@ -13,7 +17,8 @@ const RESTRING_LIFE: Record<StrungType, {fresh: number; aging: number}> = {
 };
 
 function daysSince(iso: string): number {
-  return Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
+  // Never under 0: just after midnight here it is still the day before in UTC.
+  return Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86_400_000));
 }
 
 // A coarse "N yr M mo" (or "N days" under a month) span between two dates.
@@ -33,26 +38,32 @@ function humanSpan(fromISO: string, toISO: string): string {
   return [yearPart, monthPart].filter(Boolean).join(' ');
 }
 
-function restringStatus(type: GuitarType, days: number): {level: string; label: string} {
-  const life = isStrung(type) ? RESTRING_LIFE[type] : RESTRING_LIFE.electric;
+function restringStatus(type: StrungType, days: number): {level: string; label: string} {
+  const life = RESTRING_LIFE[type];
   if (days <= life.fresh) return {level: 'fresh', label: 'Fresh strings'};
   if (days <= life.aging) return {level: 'aging', label: 'Getting worn'};
   return {level: 'overdue', label: 'Time to restring'};
 }
 
 // A per-instrument string-change log: shows how long since the strings were last
-// fitted, with an age-based restring nudge. The date is a static field in the
-// FLEET data (edit it in code when you change strings).
+// fitted, with an age-based restring nudge, and a key for a new set.
 function StringLog({
   type,
   date,
   previousFitted,
+  onRestring,
 }: {
-  type: GuitarType;
-  date: string | undefined;
+  type: StrungType;
+  date?: string;
   previousFitted?: string;
+  onRestring: () => void;
 }) {
-  if (!date) return null;
+  const restringKey = (
+    <button className={`key ${styles.action}`} onClick={onRestring}>
+      Restrung today
+    </button>
+  );
+  if (!date) return <div className={styles.strings}>{restringKey}</div>;
   const days = daysSince(date);
   const status = restringStatus(type, days);
   const fitted = new Date(date).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
@@ -69,56 +80,111 @@ function StringLog({
         Fitted {fitted}
         {oldAge ? ` · old set was ${oldAge} old` : ''}
       </span>
+      {days > 0 && restringKey}
     </div>
   );
 }
 
+// Its photo, else a drawing of it, else nothing.
+function Picture({piece}: {piece: Piece}) {
+  if (piece.photo) return <GearPhoto className={styles.photo} id={piece.photo} name={piece.name} />;
+  if (isStrung(piece.type) || piece.type === 'amp') return <GuitarArt type={piece.type} color={piece.color} />;
+  return null;
+}
+
 export function Fleet() {
-  const total = FLEET.reduce((sum, item) => sum + item.price, 0);
-  const instrumentCount = FLEET.filter(item => isStrung(item.type)).length;
+  const {pieces, problem, refresh, savePiece, removePiece, restring} = useGear();
+  // The piece in the form, null for a new one, undefined while it is closed.
+  const [editing, setEditing] = useState<Piece | null>();
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const logRestring = async (piece: Piece) => {
+    if (!window.confirm(`New strings on the ${piece.name} today?`)) return;
+    setFailed(null);
+    try {
+      await restring(piece.id, dayKey(new Date()));
+    } catch (error) {
+      setFailed(`Not saved. ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
+  const total = (pieces ?? []).reduce((sum, piece) => sum + (piece.price ?? 0), 0);
+  const instrumentCount = (pieces ?? []).filter(piece => isStrung(piece.type)).length;
   return (
     <div className={styles.fleet}>
-      <div className={styles.summary}>
-        <Readout items={[{label: 'Guitars', text: padded(instrumentCount), name: `${instrumentCount} instruments`}]} />
-        <Readout
-          items={[{label: 'Total paid, €', text: padded(total, 5), name: `€${Math.round(total)} paid in all`}]}
-        />
-      </div>
-      {FLEET.map(instrument => (
-        <section className={styles.card} key={instrument.name}>
+      {pieces && (
+        <div className={styles.summary}>
+          <Readout
+            items={[{label: 'Guitars', text: padded(instrumentCount), name: `${instrumentCount} instruments`}]}
+          />
+          <Readout
+            items={[{label: 'Total paid, €', text: padded(total, 5), name: `€${Math.round(total)} paid in all`}]}
+          />
+          <button className={`key ${styles.action} ${styles.add}`} onClick={() => setEditing(null)}>
+            Add
+          </button>
+        </div>
+      )}
+      <p className={styles.note} role="status">
+        {failed ?? (problem && (pieces ? `${problem}: showing the list kept on this device` : problem))}
+        {!pieces && !problem && 'Loading...'}
+        {!pieces && problem && (
+          <button className={`key ${styles.action}`} onClick={() => void refresh()}>
+            Try again
+          </button>
+        )}
+        {pieces?.length === 0 && !problem && 'No gear yet'}
+      </p>
+      {pieces?.map(piece => (
+        <section className={styles.card} key={piece.id}>
           <div className={styles.head}>
-            {instrument.image ? (
-              <img className={styles.photo} src={instrument.image} alt={instrument.name} loading="lazy" />
-            ) : (
-              <GuitarArt type={instrument.type} color={instrument.color} />
-            )}
+            <Picture piece={piece} />
             <div className={styles.title}>
-              <h2 className="as-written">{instrument.name}</h2>
-              <span className={styles.kind}>{instrument.kind}</span>
+              <h2 className="as-written">{piece.name}</h2>
+              <span className={styles.kind}>{piece.kind}</span>
             </div>
+            <button
+              className={`key ${styles.action} ${styles.edit}`}
+              aria-label={`Edit ${piece.name}`}
+              onClick={() => setEditing(piece)}
+            >
+              Edit
+            </button>
           </div>
-          <p className={`as-written ${styles.blurb}`}>{instrument.blurb}</p>
+          {piece.blurb && <p className={`as-written ${styles.blurb}`}>{piece.blurb}</p>}
           <dl className={styles.specs}>
-            {instrument.specs.map(spec => (
-              <div className={styles.spec} key={spec.label}>
+            {piece.specs.map((spec, index) => (
+              <div className={styles.spec} key={index}>
                 <dt>{spec.label}</dt>
                 <dd className="as-written">{spec.value}</dd>
               </div>
             ))}
-            <div className={styles.spec}>
-              <dt>Bought</dt>
-              <dd>{instrument.bought}</dd>
-            </div>
-            <div className={styles.spec}>
-              <dt>Paid</dt>
-              <dd>€{instrument.price.toLocaleString('en-US')}</dd>
-            </div>
+            {piece.bought && (
+              <div className={styles.spec}>
+                <dt>Bought</dt>
+                <dd>{piece.bought}</dd>
+              </div>
+            )}
+            {piece.price !== undefined && (
+              <div className={styles.spec}>
+                <dt>Paid</dt>
+                <dd>€{piece.price.toLocaleString('en-US')}</dd>
+              </div>
+            )}
           </dl>
-          {isStrung(instrument.type) && (
-            <StringLog type={instrument.type} date={instrument.restrung} previousFitted={instrument.previousFitted} />
+          {isStrung(piece.type) && (
+            <StringLog
+              type={piece.type}
+              date={piece.restrung}
+              previousFitted={piece.previousFitted}
+              onRestring={() => void logRestring(piece)}
+            />
           )}
         </section>
       ))}
+      {editing !== undefined && (
+        <GearForm piece={editing} onSave={savePiece} onRemove={removePiece} onClose={() => setEditing(undefined)} />
+      )}
     </div>
   );
 }

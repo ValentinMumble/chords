@@ -53,7 +53,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState !== 'visible') return;
-    if (outdated) return reloadForDeploy();
+    // Not under an open form: what is typed there would be lost.
+    if (outdated && !document.querySelector('dialog[open]')) return reloadForDeploy();
     if (Date.now() - checkedAt < 60_000) return;
     checkedAt = Date.now();
     try {

@@ -1,6 +1,4 @@
-import {createHash, timingSafeEqual} from 'node:crypto';
-import {Redis} from '@upstash/redis';
-import {countTraffic} from './_lib/traffic.js';
+import {isOwner, json, redis} from './_lib/server.js';
 
 /**
  * The practice log, kept in the shared Redis so every device adds to the same one. One hash: field
@@ -22,25 +20,6 @@ interface Entry {
   day: string;
   seconds: number;
 }
-
-const json = (data: unknown, status = 200) => Response.json(data, {status, headers: {'Cache-Control': 'no-store'}});
-
-const redis = () => {
-  const url = process.env.KV_REST_API_URL;
-  const token = process.env.KV_REST_API_TOKEN;
-  if (!url || !token) throw new Error('The server is missing KV_REST_API_URL or KV_REST_API_TOKEN');
-  countTraffic('chords', url, token);
-  return new Redis({url, token});
-};
-
-/** True when the request carries the owner's key. Hashing first gives both sides the same length. */
-const isOwner = (request: Request) => {
-  const expected = process.env.OWNER_KEY;
-  const header = request.headers.get('authorization') ?? '';
-  if (!expected || !header.startsWith('Bearer ')) return false;
-  const digest = (value: string) => createHash('sha256').update(value).digest();
-  return timingSafeEqual(digest(header.slice(7)), digest(expected));
-};
 
 const isEntry = (value: unknown): value is Entry => {
   const entry = value as Entry;

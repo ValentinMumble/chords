@@ -3,10 +3,36 @@
   flex-direction: column;
   gap: 2rem;
 }
-/* Two red numbers side by side. */
+/* Two red numbers side by side, and the key that adds a piece. */
 .summary {
   display: flex;
+  align-items: flex-end;
   gap: 1.5rem;
+}
+.action {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 14px;
+}
+.add,
+.edit {
+  margin-left: auto;
+}
+.edit {
+  align-self: flex-start;
+}
+/* What is loading or went wrong. */
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.note:empty {
+  display: none;
 }
 /* Each piece of gear under a hairline, no box. */
 .card {

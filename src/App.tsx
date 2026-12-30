@@ -1,12 +1,14 @@
 import type {CSSProperties} from 'react';
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {arpeggio, strum} from './audio';
 import {Exercises} from './components/Exercises';
 import {Scales} from './components/Scales';
 import {Fleet} from './components/Fleet';
 import {Tuner} from './components/Tuner';
 import {SongsView} from './components/SongsView';
+import {forgetGear} from './gear';
 import {MODES} from './modes';
+import {useHasOwnerKey} from './practiceLog';
 import {useAudioUnlock} from './hooks/useAudioUnlock';
 import {useKeyboardShortcuts} from './hooks/useKeyboardShortcuts';
 import {useModeRoute} from './hooks/useModeRoute';
@@ -19,10 +21,18 @@ export default function App() {
   // Which Practice exercise is currently playing (its storageKey), so the space
   // bar can stop it. Owned here because the keyboard handler lives in App.
   const [activeExercise, setActiveExercise] = useState<string | null>(null);
-  const [mode, switchMode] = useModeRoute(next => {
+  const [route, switchMode] = useModeRoute(next => {
     if (next !== 'songs') songs.playback.stop();
     if (next !== 'exercises') setActiveExercise(null);
   });
+  // The gear is the owner's alone: without the key there is no tab, its address
+  // shows the songs, and nothing of it stays on this device.
+  const isOwner = useHasOwnerKey();
+  const mode = route === 'gear' && !isOwner ? 'songs' : route;
+  const sections = MODES.filter(item => item.key !== 'gear' || isOwner);
+  useEffect(() => {
+    if (!isOwner) void forgetGear();
+  }, [isOwner]);
   useAudioUnlock();
   const dock = useRef<HTMLElement>(null);
   const overScreen = useOverScreen(dock);
@@ -54,7 +64,7 @@ export default function App() {
           </button>
         </h1>
         <nav className={styles.sections} aria-label="Sections">
-          {MODES.map(item => (
+          {sections.map(item => (
             <button
               key={item.key}
               className="key led"
@@ -86,14 +96,14 @@ export default function App() {
         aria-label="Sections"
         style={
           {
-            '--count': MODES.length,
-            '--index': MODES.findIndex(item => item.key === mode),
+            '--count': sections.length,
+            '--index': sections.findIndex(item => item.key === mode),
           } as CSSProperties
         }
       >
         {/* The glass lens under the current tab: it slides from one tab to the next. */}
         <span className={styles.tabGlow} aria-hidden="true" />
-        {MODES.map(item => (
+        {sections.map(item => (
           <button
             key={item.key}
             className={`${styles.tab}${item.key === mode ? ` ${styles.tabActive}` : ''}`}

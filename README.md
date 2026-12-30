@@ -50,7 +50,8 @@ Built with Vite, React, and TypeScript.
 
 **Gear**
 
-- Your guitars, amp, speaker and CD player with specs, prices, and how old the strings are
+- The owner's guitars and other gear: photos, specs, prices, how old the strings are, a key to log a new set, and a form to add, change or remove a piece
+- Private: the list and photos are in Redis (`api/gear.ts`), and the tab only shows on a device with the owner key
 
 **Everywhere**
 
@@ -67,7 +68,7 @@ Built with Vite, React, and TypeScript.
 npm install
 npm run dev     # dev server on :5180
 npm run build   # type-check + production build to dist/
-npm test        # vitest (pure logic: chord names, note math, tab helpers, practice log, checks on every tab)
+npm test        # vitest (pure logic: chord names, note math, tab helpers, practice log, gear, checks on every tab)
 ```
 
 The app icon is drawn in `design/app-icon.svg`; `sh design/render-icon.sh` renders it to `public/`.
@@ -76,4 +77,4 @@ The app icon is drawn in `design/app-icon.svg`; `sh design/render-icon.sh` rende
 
 Deployed on Vercel (framework preset: Vite). Pushes to `main` auto-deploy via the Vercel git integration.
 
-The practice log route needs `KV_REST_API_URL`, `KV_REST_API_TOKEN` (the shared Upstash Redis, key `chords:practice`) and `OWNER_KEY` in the Vercel project, kept in `~/dev/papyrus/chords/.env.local`. `npm run dev` has no `/api`: the log stays on the device there.
+The two routes (practice log and gear) need `KV_REST_API_URL`, `KV_REST_API_TOKEN` (the shared Upstash Redis, keys `chords:*`) and `OWNER_KEY` in the Vercel project, kept in `~/dev/papyrus/chords/.env.local`. `npm run dev` has no `/api`: the log stays on the device there, and Gear has nothing to show.

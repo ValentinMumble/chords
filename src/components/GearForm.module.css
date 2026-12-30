@@ -1,0 +1,131 @@
+/* The form itself; the drawer it is on phones is in style.css. */
+@media (min-width: 601px) {
+  .dialog {
+    width: min(520px, calc(100vw - 32px));
+  }
+}
+/* Cancel, the title and Save stay in reach while the form scrolls under them,
+   with what went wrong on a line below. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0 12px;
+  padding: 16px 20px 10px;
+  background: var(--grain) var(--page);
+}
+.bar h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.bar p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+  color: var(--off);
+}
+.bar p:not(:empty) {
+  padding-top: 8px;
+}
+.action {
+  justify-self: start;
+  min-width: 78px;
+  min-height: 40px;
+  padding: 0 14px;
+}
+.action:last-of-type {
+  justify-self: end;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 6px 20px 24px;
+}
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+/* The photos are cut out, so the piece stands on the case. */
+.frame {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 128px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.photo {
+  width: 84px;
+  height: 116px;
+  object-fit: contain;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.keys :global(.key) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+.keys :global(.key):not(:global(.led-side)) {
+  padding: 0 14px;
+}
+/* The key is the file field's label: the field itself is only for the keyboard
+   and screen readers. */
+.keys input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.keys label:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* 16px or more, or iOS zooms in on it. */
+.field > :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--axis);
+  border-radius: 3px;
+  background: var(--sunk);
+  color: var(--ink);
+  font: 400 16px/1.4 var(--font);
+  text-transform: none;
+}
+.field > textarea {
+  resize: vertical;
+}
+.field > input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.remove {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 14px;
+}

@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useState, useSyncExternalStore} from 'react';
 
 // Time spent playing each Practice card: seconds per day, by card id. Enough for
 // today's time, the total and streaks. Kept on this device (localStorage) and,
@@ -93,13 +93,27 @@ export function takeOwnerKey(): void {
   history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 
-export function hasOwnerKey(): boolean {
+export function readOwnerKey(): string | null {
   try {
-    return !!localStorage.getItem(OWNER_KEY);
+    return localStorage.getItem(OWNER_KEY);
   } catch {
-    return false;
+    return null;
   }
 }
+
+export const hasOwnerKey = () => !!readOwnerKey();
+
+function onChange(listener: () => void): () => void {
+  window.addEventListener(CHANGE_EVENT, listener);
+  window.addEventListener('storage', listener);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, listener);
+    window.removeEventListener('storage', listener);
+  };
+}
+
+// Whether this device is the owner's, kept fresh as the key is given or refused.
+export const useHasOwnerKey = () => useSyncExternalStore(onChange, hasOwnerKey);
 
 // How the last try to sync ended, and whether one is running now.
 export type SyncState = 'off' | 'refused' | 'waiting' | 'synced' | 'offline' | 'failed';
@@ -199,6 +213,11 @@ function refuseKey(): 'refused' {
   return 'refused';
 }
 
+// The same, when another part of the app is refused.
+export function refuseOwnerKey(): void {
+  setSync(refuseKey(), false);
+}
+
 async function syncOnce(): Promise<typeof lastSync> {
   try {
     const key = localStorage.getItem(OWNER_KEY);
@@ -290,13 +309,7 @@ export function formatDuration(seconds: number): string {
 export function usePracticeLog(): PracticeLog {
   const [log, setLog] = useState(readLog);
   useEffect(() => {
-    const refresh = () => setLog(readLog());
-    window.addEventListener(CHANGE_EVENT, refresh);
-    window.addEventListener('storage', refresh);
-    return () => {
-      window.removeEventListener(CHANGE_EVENT, refresh);
-      window.removeEventListener('storage', refresh);
-    };
+    return onChange(() => setLog(readLog()));
   }, []);
   return log;
 }
@@ -307,12 +320,7 @@ export function useSyncStatus(): SyncStatus {
   useEffect(() => {
     const refresh = () => setStatus(readSync());
     refresh();
-    window.addEventListener(CHANGE_EVENT, refresh);
-    window.addEventListener('storage', refresh);
-    return () => {
-      window.removeEventListener(CHANGE_EVENT, refresh);
-      window.removeEventListener('storage', refresh);
-    };
+    return onChange(refresh);
   }, []);
   return status;
 }

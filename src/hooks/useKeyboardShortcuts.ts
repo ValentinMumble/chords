@@ -13,7 +13,7 @@ export function useKeyboardShortcuts(handlers: KeyboardHandlers): void {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+      if (event.target instanceof Element && event.target.closest('input, select, textarea, dialog')) return;
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
         event.preventDefault();
         handlersRef.current.onArrow(event.key === 'ArrowRight' ? 1 : -1);

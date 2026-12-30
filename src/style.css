@@ -335,3 +335,62 @@ h2 {
     height: 52px;
   }
 }
+
+/* Shared: a popup, a native dialog in the middle of the page. On phones it is a
+   drawer (hooks/useDrawer.ts): it comes up from the bottom, and a swipe down from
+   its .drawer-bar closes it. */
+.drawer {
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+  background: var(--grain) var(--page);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.drawer::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  opacity: var(--drawer-shown, 1);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .drawer {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - max(40px, env(safe-area-inset-top) + 10px));
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    animation: drawer-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .drawer > .drawer-bar {
+    padding-top: 24px;
+    touch-action: none;
+  }
+  .drawer-bar::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: calc(50% - 19px);
+    width: 38px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--axis);
+  }
+}
+@keyframes drawer-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
