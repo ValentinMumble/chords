@@ -4,6 +4,9 @@ A guitar chord visualizer and practice tool. Live at [chords.vumble.dev](https:/
 
 Built with Vite, React, and TypeScript.
 
+[How it works](docs/how-it-works.md): the parts, what happens when you practise or change the gear, what happens when
+something is down, and where to look when something looks wrong.
+
 ## Screenshots
 
 **Songs:** play along with a chord progression, with the strum pattern, tempo and a next-up chord.
